@@ -81,7 +81,7 @@ body {
 
 @layer components {
   /* Keep installation available after the centered promotion is dismissed. */
-  body:has([data-black-friday-popup]) [data-install-prompt] {
+  body:has([data-seasonal-promotion-popup]) [data-install-prompt] {
     display: none;
   }
 

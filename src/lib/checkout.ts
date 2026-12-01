@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { CheckoutCountry, CheckoutLineInput, CheckoutQuote } from "./checkout-types";
 import { CHECKOUT_COUNTRIES } from "./checkout-types";
-import promotion from "../config/black-friday.json";
+import promotion from "../config/promotion.json";
 export { CHECKOUT_COUNTRIES } from "./checkout-types";
 
 export const checkoutTokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
@@ -81,7 +81,7 @@ export function buildCheckoutQuote(items: CheckoutLineInput[], products: Checkou
   if (promoCode) {
     if (!promotion.active || promoCode !== promotion.code) throw new CheckoutError("INVALID_PROMO_CODE", "El código de descuento no es válido.");
     if (subtotalCents <= promotion.minimumExclusiveCents) throw new CheckoutError("PROMO_MINIMUM", "El código requiere más de 200 € en productos, sin incluir el envío.");
-    discountCents = promotion.discountCents;
+    discountCents = Math.round(subtotalCents * promotion.percentOff / 100);
   }
   const totalCents = subtotalCents + shippingCents - discountCents;
   if (!Number.isSafeInteger(totalCents) || totalCents > 99999999) throw new CheckoutError("AMOUNT_TOO_LARGE", "El total supera el importe permitido para una compra.");

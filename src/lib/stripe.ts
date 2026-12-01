@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { ensureOrderDiscountCoupon } from './stripe-promotion';
 import { CheckoutError } from "./checkout";
 import { CHECKOUT_INTEGRATION, CheckoutGatewayError, type CheckoutGateway, type PaymentSession } from "./checkout-service";
 
@@ -12,7 +13,11 @@ export function createStripeGateway(): CheckoutGateway {
   return {
     liveMode: key.includes("_live_"),
     async createSession(params, idempotencyKey, recovery = false) {
-      try { return convert(await stripe.checkout.sessions.create(params, { idempotencyKey, ...(recovery ? { timeout: 4000, maxNetworkRetries: 0 } : {}) })); }
+      try {
+        const coupon = params.discounts?.[0]?.coupon;
+        if (coupon) await ensureOrderDiscountCoupon(stripe, coupon);
+        return convert(await stripe.checkout.sessions.create(params, { idempotencyKey, ...(recovery ? { timeout: 4000, maxNetworkRetries: 0 } : {}) }));
+      }
       catch (error) {
         const stripeError = error as { type?: string; statusCode?: number };
         throw new CheckoutGatewayError(stripeError.type === "StripeInvalidRequestError" && stripeError.statusCode === 400);

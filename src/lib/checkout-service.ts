@@ -4,7 +4,7 @@ import type Stripe from "stripe";
 import { buildCheckoutQuote, CheckoutError, checkoutCreateSchema, checkoutQuoteSchema, checkoutTokenSchema, normalizedLines } from "./checkout";
 import type { CheckoutCreateInput, CheckoutQuoteInput, CheckoutQuoteItem, CheckoutStatusResult } from "./checkout-types";
 import { decryptStripeRequest, encryptStripeRequest } from "./checkout-crypto";
-import promotion from "../config/black-friday.json";
+import promotion from "../config/promotion.json";
 
 export const CHECKOUT_INTEGRATION = "monkey-checkout-v1";
 export type PaymentSession = {
@@ -32,7 +32,7 @@ export function buildStripeSessionParams(order: Order, token: string, origin: st
   const items = orderItems(order);
   return {
     mode: "payment",
-    ...(order.discountCents ? { discounts: [{ coupon: promotion.stripeCouponId }] } : {}),
+    ...(order.discountCents ? { discounts: [{ coupon: `${promotion.stripeCouponPrefix}${order.discountCents}` }] } : {}),
     adaptive_pricing: { enabled: false },
     automatic_tax: { enabled: false },
     client_reference_id: order.id,

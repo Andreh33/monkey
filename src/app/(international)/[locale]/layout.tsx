@@ -1,4 +1,4 @@
-import { BlackFridayBanner } from "@/components/shop/BlackFridayBanner";
+import { SeasonalPromotionBanner } from "@/components/shop/SeasonalPromotionBanner";
 import type { Metadata } from "next";
 import {
   Bebas_Neue,
@@ -72,7 +72,7 @@ export default function InternationalLayout({
       <body>
         <Providers>
           <LocaleProvider locale={locale}>
-            <BlackFridayBanner />
+            <SeasonalPromotionBanner />
             <StoreHeader locale={locale} />
             <main className="min-h-screen">{children}</main>
             <StoreFooter locale={locale} />

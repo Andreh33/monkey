@@ -5,8 +5,8 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowDown, Wrench, ShoppingBag } from "lucide-react";
 import { PhoneButtons } from "@/components/shared/PhoneButtons";
-import promotion from "@/config/black-friday.json";
-import { BlackFridayPopup } from "@/components/shop/BlackFridayPopup";
+import promotion from "@/config/promotion.json";
+import { SeasonalPromotionPopup } from "@/components/shop/SeasonalPromotionPopup";
 
 export function Hero() {
   return (
@@ -113,6 +113,6 @@ export function Hero() {
         <ArrowDown className="w-4 h-4" />
       </motion.div>
     </section>
-    {promotion.active && <BlackFridayPopup />}</>
+    {promotion.active && <SeasonalPromotionPopup />}</>
   );
 }
