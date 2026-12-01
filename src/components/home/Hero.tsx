@@ -50,8 +50,8 @@ export function Hero() {
 
         {promotion.active && (
           <div className="min-w-0 justify-self-start px-3 py-2 lg:justify-self-center" data-hero-promo-code="">
-            <p className="flex -rotate-6 items-center gap-3 rounded-md border-2 border-black bg-accent-red px-4 py-3 text-white shadow-xl lg:flex-col lg:items-start lg:gap-1 lg:px-5 lg:py-5">
-              <span className="text-sm font-semibold lg:text-base">Código:</span>
+            <p className="flex -rotate-6 items-center gap-3 rounded-md border-2 border-[#e7bd65] bg-[#a51028] px-4 py-3 text-white shadow-xl lg:flex-col lg:items-start lg:gap-1 lg:px-5 lg:py-5">
+              <span className="text-sm font-semibold text-[#fff1bd] lg:text-base">✦ Código:</span>
               <strong className="font-mono text-lg font-bold tracking-tight sm:text-xl lg:text-2xl">{promotion.code}</strong>
             </p>
           </div>
