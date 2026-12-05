@@ -15,6 +15,7 @@ import { publicProductSlug } from "@/lib/slug-aliases";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CategoryFields } from "./CategoryFields";
 import { safeMetadata } from "@/lib/not-found-metadata";
+import { ELECTRIC_MOBILITY_SLUG, electricMobilityDescription } from "@/lib/electric-mobility";
 export async function catalogMetadata(
   locale: Locale,
   input: QueryInput,
@@ -47,7 +48,7 @@ async function resolveCatalogMetadata(
     (query.page > 1 ? ` · ${d.page} ${query.page}` : "");
   return {
     title: { absolute: `${title} · Monkey` },
-    description: d.intro,
+    description: query.cat === ELECTRIC_MOBILITY_SLUG ? electricMobilityDescription[locale] : d.intro,
     alternates: {
       canonical: catalogPath(locale, clean),
       ...(indexable
@@ -158,7 +159,7 @@ export async function Catalog({
             ? categoryLabel(category.slug, category.name, locale)
             : d.shop}
         </h1>
-        <p className="text-text-secondary mt-4 max-w-2xl">{d.intro}</p>
+        <p className="text-text-secondary mt-4 max-w-2xl">{query.cat === ELECTRIC_MOBILITY_SLUG ? electricMobilityDescription[locale] : d.intro}</p>
       </section>
       <form
         key={catalogPath(locale, query)}

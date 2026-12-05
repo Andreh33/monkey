@@ -15,6 +15,7 @@ import {
 import { PUBLIC_TO_DB_SLUG } from "./slug-aliases";
 import { legacyVehicleCategoryPath } from "./legacy-vehicle-categories";
 import { VEHICLE_CATEGORIES } from "./vehicle-categories";
+import { ELECTRIC_MOBILITY_SLUG, electricMobilityWhere } from "./electric-mobility";
 
 export const cardSelect = {
   id: true,
@@ -81,7 +82,8 @@ const load = cache(async (key: string) => {
   )
     notFound();
   const where: Prisma.ProductWhereInput = { active: true };
-  if (query.cat) where.category = query.cat;
+  if (query.cat === ELECTRIC_MOBILITY_SLUG) where.AND = [electricMobilityWhere()];
+  else if (query.cat) where.category = query.cat;
   if (query.sub) where.subcategory = query.sub;
   if (query.brand) where.brand = query.brand;
   if (query.price === "0-500") where.price = { lte: 500 };

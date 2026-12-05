@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 import { PrismaClient } from '@prisma/client';
 import ts from 'typescript';
 import { createCheckoutService } from '../src/lib/checkout-service';
+import { isElectricMobilityProduct } from '../src/lib/electric-mobility';
 
 const require = createRequire(import.meta.url);
 Object.assign(globalThis, { AsyncLocalStorage });
@@ -119,6 +120,46 @@ test('public reads reuse Next data cache; admin edits invalidate prices and chec
     assert.equal(cheapest.products[0].price, 10, 'explicit price sorting remains global');
     const parts: any = await request(() => catalog.loadCatalog({ cat: 'recambio' }, 'es'));
     assert.equal(parts.total, 29, 'category filters retain their own pagination');
+
+    await db.category.createMany({ data: [
+      { name: 'Patinetes', slug: 'patinete' },
+      { name: 'Movilidad reducida', slug: 'movilidad-reducida' },
+    ] });
+    for (let i = 0; i < 30; i++) await db.product.create({ data: {
+      ...original, id: i === 29 ? 'cmr6k5gf5000tkx5v1n7syk91' : `electric-${i}`, slug: `electric-${i}`,
+      name: `Eléctrico ${i}`, category: i < 26 ? 'patinete' : i < 28 ? 'movilidad-reducida' : i === 28 ? 'quads' : 'motos-matriculables',
+      subcategory: i === 28 ? 'mini-quads-electricos' : null, price: 400, range: 80, brand: 'Electra',
+      images: { create: { url: '/electric-test.jpg' } },
+    } });
+    for (const [id, category, subcategory, active] of [
+      ['hidden-electric', 'patinete', null, false],
+      ['petrol-electric-start', 'quads', 'mini-quads-gasolina', true],
+      ['electric-part', 'recambio', 'mini-quads-electricos', true],
+    ] as const) await db.product.create({ data: { ...original, id, slug: id, name: id, category, subcategory, active } });
+    await request(() => load('src/lib/catalog-cache.ts').revalidateCatalog());
+    const electricPages: any[] = [];
+    for (const page of ['1', '2']) electricPages.push(await request(() => catalog.loadCatalog({ cat: 'movilidad-electrica', page }, 'es')));
+    const electricIds = electricPages.flatMap(p => p.products.map((product: any) => product.id));
+    assert.equal(electricPages[0].total, 30, 'collection includes only active electric vehicles, not parts or petrol with electric start');
+    const sitemapMembers = (await db.product.findMany({ where: { active: true } })).filter(isElectricMobilityProduct);
+    assert.equal(sitemapMembers.length, electricPages[0].total, 'sitemap and SQL collection membership agree');
+    assert.equal(electricIds.length, 30);
+    assert.equal(new Set(electricIds).size, 30, 'shared collection pagination never duplicates products');
+    assert.equal(electricPages[0].categories[0].slug, 'movilidad-electrica');
+    assert.equal((await request(() => catalog.loadCatalog({ cat: 'patinete' }, 'es')) as any).total, 26, 'original category retains its products');
+    assert.equal((await request(() => catalog.loadCatalog({ cat: 'movilidad-reducida' }, 'es')) as any).total, 2);
+    assert.equal((await request(() => catalog.loadCatalog({ cat: 'movilidad-electrica', q: 'petrol' }, 'es')) as any).total, 0, 'search cannot escape collection restrictions');
+    assert.equal((await request(() => catalog.loadCatalog({ cat: 'movilidad-electrica', price: '500-1000' }, 'es')) as any).total, 0);
+    assert.equal((await request(() => catalog.loadCatalog({ cat: 'movilidad-electrica', brand: 'Electra', range: '80' }, 'fr')) as any).total, 30);
+    const afterCollection = queries;
+    await request(() => catalog.loadCatalog({ cat: 'movilidad-electrica', page: '1' }, 'es'));
+    assert.equal(queries, afterCollection, 'collection uses the public cache');
+    assert.ok(!(await categories.getCategoryTree()).some((c: any) => c.slug === 'movilidad-electrica'), 'automatic collection does not replace primary categories in admin');
+    const member: any = await request(() => catalog.findPublicProduct('electric-0'));
+    assert.equal(member.category, 'patinete');
+    assert.equal(member.id, 'electric-0');
+    const sharedQuote = await service.quote({ items: [{ productId: member.id, quantity: 1 }], country: 'ES', postalCode: '43001' });
+    assert.equal(sharedQuote.totalCents, 40500, 'checkout uses the same product and shipping regardless of discovery category');
   } finally {
     (globalThis as any).__incrementalCache = previous;
     await db.$disconnect();

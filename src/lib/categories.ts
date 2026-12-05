@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { unstable_cache } from "next/cache";
 import { catalogCacheOptions } from "./catalog-cache-policy";
 import { isVehicleCategory } from "./vehicle-categories";
+import { electricMobilityCategory, electricMobilityWhere } from "./electric-mobility";
 
 export type SubcategoryNode = {
   id: string;
@@ -40,7 +41,7 @@ async function readCategoryTree(onlyWithActiveProducts: boolean): Promise<Catego
 
   const visible = cats.filter(c => !visibleCategories || visibleCategories.has(c.slug));
   if (onlyWithActiveProducts) visible.sort((a, b) => Number(isVehicleCategory(b.slug)) - Number(isVehicleCategory(a.slug)));
-  return visible.map((c) => ({
+  const tree: CategoryNode[] = visible.map((c) => ({
     id: c.id,
     slug: c.slug,
     name: c.name,
@@ -52,9 +53,15 @@ async function readCategoryTree(onlyWithActiveProducts: boolean): Promise<Catego
       order: s.order,
     })),
   }));
+  // Only public navigation exposes this automatic collection. Admins continue
+  // assigning the real product category; no second product or stock is created.
+  if (onlyWithActiveProducts && await prisma.product.count({
+    where: { active: true, AND: [electricMobilityWhere()] },
+  })) tree.unshift(electricMobilityCategory);
+  return tree;
 }
 
-const publicCategoryTree = unstable_cache(() => readCategoryTree(true), ["public-category-tree-v6"], catalogCacheOptions);
+const publicCategoryTree = unstable_cache(() => readCategoryTree(true), ["public-category-tree-v7"], catalogCacheOptions);
 export function getCategoryTree(options: { onlyWithActiveProducts?: boolean } = {}): Promise<CategoryNode[]> {
   return options.onlyWithActiveProducts ? publicCategoryTree() : readCategoryTree(false);
 }

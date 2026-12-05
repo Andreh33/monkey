@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { getAllPosts, BLOG_CATEGORIES, type BlogCategoryKey } from "@/lib/blog";
 import { getCategoryTree } from "@/lib/categories";
+import { ELECTRIC_MOBILITY_SLUG, isElectricMobilityProduct } from "@/lib/electric-mobility";
 import { publicProductSlug } from "@/lib/slug-aliases";
 import {
   equivalentLanguages,
@@ -46,12 +47,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         shortDesc: true,
         description: true,
         category: true,
+        subcategory: true,
         updatedAt: true,
       },
     });
     productCount = products.length;
     for (const p of products)
       categoryCounts.set(p.category, (categoryCounts.get(p.category) ?? 0) + 1);
+    categoryCounts.set(ELECTRIC_MOBILITY_SLUG, products.filter(isElectricMobilityProduct).length);
     productRoutes = products.flatMap((p) =>
       productLanguages(p).map((locale) => ({
         // Slug público canónico (los slugs heredados que sirven otro producto
@@ -160,7 +163,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // con canonical autorreferente, title/H1 propios y enlazadas desde el megamenú.
   let categoryRoutes: MetadataRoute.Sitemap = [];
   try {
-    const categories = await getCategoryTree();
+    const categories = await getCategoryTree({ onlyWithActiveProducts: true });
     categoryRoutes = categories
       .filter((c) => (categoryCounts.get(c.slug) ?? 0) > 0)
       .map((c) => ({

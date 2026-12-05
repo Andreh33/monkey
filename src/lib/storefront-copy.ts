@@ -425,6 +425,12 @@ const categories: Record<string, Record<Locale, string>> = {
     it: "Hoverboard",
     pt: "Hoverboards",
   },
+  "movilidad-electrica": {
+    es: "Movilidad eléctrica",
+    fr: "Mobilité électrique",
+    it: "Mobilità elettrica",
+    pt: "Mobilidade elétrica",
+  },
   "movilidad-reducida": {
     es: "Movilidad reducida",
     fr: "Mobilité réduite",
