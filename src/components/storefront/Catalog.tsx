@@ -5,6 +5,7 @@ import { loadCatalog, localizeCards } from "@/lib/catalog";
 import { copy, categoryLabel } from "@/lib/storefront-copy";
 import {
   catalogPath,
+  DEFAULT_CATALOG_SORT,
   catalogIndexable,
   equivalentLanguages,
   localePath,
@@ -36,7 +37,7 @@ async function resolveCatalogMetadata(
     price: "",
     range: "",
     q: "",
-    sort: "recent",
+    sort: DEFAULT_CATALOG_SORT,
   };
   const title =
     (category ? categoryLabel(category.slug, category.name, locale) : {
@@ -224,12 +225,13 @@ export async function Catalog({
             <select
               className="input-base"
               name="sort"
-              defaultValue={query.sort}
+              defaultValue={category && query.sort === "price-asc" ? DEFAULT_CATALOG_SORT : query.sort}
             >
               {[
-                ["recent", d.recent],
-                ["price-asc", d.asc],
+                [DEFAULT_CATALOG_SORT, category ? d.asc : d.vehiclesByPrice],
+                ...(!category ? [["price-asc", d.asc]] : []),
                 ["price-desc", d.desc],
+                ["recent", d.recent],
                 ["name", d.name],
               ].map(([v, t]) => (
                 <option key={v} value={v}>

@@ -323,7 +323,7 @@ async function loadProducts() {
   const products = await prisma.product.findMany({
     where: { active: true, category: "patinete" },
     include: { images: { orderBy: { order: "asc" }, take: 2 } },
-    orderBy: [{ featured: "desc" }, { price: "asc" }],
+    orderBy: [{ price: "asc" }, { id: "asc" }],
   });
   return products
     .filter((p) => isDgtCertified(p))

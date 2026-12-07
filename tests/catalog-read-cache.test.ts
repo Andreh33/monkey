@@ -105,7 +105,7 @@ test('public reads reuse Next data cache; admin edits invalidate prices and chec
     await db.category.create({ data: { name: 'Quads', slug: 'quads', order: 99 } });
     for (let i = 0; i < 55; i++) await db.product.create({ data: {
       ...original, id: `priority-${i}`, slug: `priority-${i}`, name: `Producto ${i}`,
-      category: i < 26 ? 'quads' : 'recambio', price: i < 26 ? 200 : 10,
+      category: i < 26 ? 'quads' : 'recambio', price: i < 26 ? 300 - i : 64 - i,
       createdAt: new Date(i < 26 ? '2025-01-01' : '2026-01-01'),
     } });
     await request(() => load('src/lib/catalog-cache.ts').revalidateCatalog());
@@ -115,11 +115,16 @@ test('public reads reuse Next data cache; admin edits invalidate prices and chec
     assert.equal(ids.length, 55);
     assert.equal(new Set(ids).size, 55, 'partition boundary must neither repeat nor omit products');
     assert.ok(ids.slice(0, 26).every(id => Number(id.split('-')[1]) < 26), 'older vehicles precede newer parts across pages');
+    const listedPrices = pages.flatMap(page => page.products.map((p: any) => p.price));
+    for (const group of [listedPrices.slice(0, 26), listedPrices.slice(26)]) {
+      assert.deepEqual(group, [...group].sort((a, b) => a - b), 'prices ascend in each group across page boundaries');
+    }
     assert.equal(pages[0].categories[0].slug, 'quads', 'public navigation prioritizes vehicles over the stored category order');
     const cheapest: any = await request(() => catalog.loadCatalog({ sort: 'price-asc' }, 'es'));
     assert.equal(cheapest.products[0].price, 10, 'explicit price sorting remains global');
     const parts: any = await request(() => catalog.loadCatalog({ cat: 'recambio' }, 'es'));
     assert.equal(parts.total, 29, 'category filters retain their own pagination');
+    assert.deepEqual(parts.products.map((p: any) => p.price), listedPrices.slice(26, 50));
 
     await db.category.createMany({ data: [
       { name: 'Patinetes', slug: 'patinete' },

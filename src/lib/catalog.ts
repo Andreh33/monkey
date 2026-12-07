@@ -7,6 +7,7 @@ import { prisma } from "./prisma";
 import { getCategoryTree } from "./categories";
 import {
   catalogQuery,
+  DEFAULT_CATALOG_SORT,
   type QueryInput,
   type Locale,
   translatedProduct,
@@ -14,7 +15,7 @@ import {
 } from "./storefront";
 import { PUBLIC_TO_DB_SLUG } from "./slug-aliases";
 import { legacyVehicleCategoryPath } from "./legacy-vehicle-categories";
-import { VEHICLE_CATEGORIES } from "./vehicle-categories";
+import { compareDisplayPrice, VEHICLE_CATEGORIES } from "./vehicle-categories";
 import { ELECTRIC_MOBILITY_SLUG, electricMobilityWhere } from "./electric-mobility";
 
 export const cardSelect = {
@@ -98,7 +99,7 @@ const load = cache(async (key: string) => {
     if (localizedIds.length) where.OR.push({ id: { in: localizedIds } });
   }
   const orderBy: Prisma.ProductOrderByWithRelationInput[] =
-    query.sort === "price-asc"
+    query.sort === DEFAULT_CATALOG_SORT || query.sort === "price-asc"
       ? [{ price: "asc" }, { id: "asc" }]
       : query.sort === "price-desc"
         ? [{ price: "desc" }, { id: "asc" }]
@@ -106,7 +107,7 @@ const load = cache(async (key: string) => {
           ? [{ name: "asc" }, { id: "asc" }]
           : [{ createdAt: "desc" }, { id: "asc" }];
   const [{ products, total }, brands] = await Promise.all([
-    readCatalogPage(where, orderBy, query.skip, !query.cat && !["price-asc", "price-desc", "name"].includes(query.sort)),
+    readCatalogPage(where, orderBy, query.skip, !query.cat && (query.sort === DEFAULT_CATALOG_SORT || query.sort === "recent")),
     readBrands(),
   ]);
   if (query.page > Math.max(1, Math.ceil(total / 24))) notFound();
@@ -145,15 +146,15 @@ export const findPublicProduct = cache(async (slug: string) => {
 
 export const relatedProductCards = unstable_cache(async (id: string, category: string) => {
   const related = await prisma.product.findMany({
-    where: { active: true, id: { not: id }, category }, select: cardSelect,
+    where: { active: true, id: { not: id }, category }, select: { ...cardSelect, category: true },
     orderBy: [{ featured: "desc" }, { createdAt: "desc" }], take: 3,
   });
   if (related.length < 3) related.push(...await prisma.product.findMany({
-    where: { active: true, id: { notIn: [id, ...related.map(p => p.id)] } }, select: cardSelect,
+    where: { active: true, id: { notIn: [id, ...related.map(p => p.id)] } }, select: { ...cardSelect, category: true },
     orderBy: [{ featured: "desc" }, { createdAt: "desc" }], take: 3 - related.length,
   }));
-  return related;
-}, ["public-related-cards-v5"], catalogCacheOptions);
+  return related.sort(compareDisplayPrice);
+}, ["public-related-cards-v6"], catalogCacheOptions);
 
 const readTranslationSources = unstable_cache((ids: string[]) => prisma.product.findMany({
   where: { id: { in: ids }, active: true },

@@ -5,8 +5,10 @@ import { useTransition } from "react";
 import { ChevronDown } from "lucide-react";
 import type { CategoryNode } from "@/lib/categories";
 import { SearchBox } from "@/components/shop/SearchBox";
+import { DEFAULT_CATALOG_SORT } from "@/lib/storefront-routes";
 
 const sortOptions = [
+  { value: DEFAULT_CATALOG_SORT, label: "Vehículos primero, de menor a mayor precio" },
   { value: "recent", label: "Más recientes" },
   { value: "price-asc", label: "Precio: menor a mayor" },
   { value: "price-desc", label: "Precio: mayor a menor" },
@@ -105,7 +107,7 @@ export function Filters({ brands, categories = [] }: { brands: string[]; categor
         <div className="ml-auto">
           <Select
             label="Ordenar"
-            value={params.get("sort") ?? "recent"}
+            value={params.get("sort") ?? DEFAULT_CATALOG_SORT}
             onChange={(v) => update("sort", v)}
             options={sortOptions}
           />

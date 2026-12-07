@@ -19,6 +19,7 @@ export function equivalentLanguages(
   ]);
 }
 export type QueryInput = Record<string, string | string[] | undefined>;
+export const DEFAULT_CATALOG_SORT = "catalog";
 export type CatalogQuery = {
   valid: boolean;
   page: number;
@@ -56,7 +57,7 @@ export function catalogQuery(input: QueryInput): CatalogQuery {
     brand = token("brand");
   const price = read("price"),
     range = read("range"),
-    sort = read("sort") || "recent",
+    sort = read("sort") || DEFAULT_CATALOG_SORT,
     q = read("q", 120);
   const pageText = read("page", 5) || "1";
   if (!/^[1-9]\d*$/.test(pageText) || Number(pageText) > 10000) valid = false;
@@ -64,7 +65,7 @@ export function catalogQuery(input: QueryInput): CatalogQuery {
     valid = false;
   if (range && !["all", "20", "40", "60", "80", "100"].includes(range))
     valid = false;
-  if (!["recent", "price-asc", "price-desc", "name"].includes(sort))
+  if (![DEFAULT_CATALOG_SORT, "recent", "price-asc", "price-desc", "name"].includes(sort))
     valid = false;
   if (
     Object.keys(input).some(
@@ -103,7 +104,7 @@ export function catalogQuery(input: QueryInput): CatalogQuery {
         (price && price !== "all") ||
         (range && range !== "all") ||
         q ||
-        sort !== "recent",
+        sort !== DEFAULT_CATALOG_SORT,
     ),
   };
 }
@@ -115,7 +116,7 @@ export function catalogPath(
   const params = new URLSearchParams();
   for (const key of ["cat", "sub", "brand", "price", "range", "q"] as const)
     if (query[key]) params.set(key, query[key]);
-  if (query.sort !== "recent") params.set("sort", query.sort);
+  if (query.sort !== DEFAULT_CATALOG_SORT) params.set("sort", query.sort);
   if (page > 1) params.set("page", String(page));
   return (
     localePath(locale, "/tienda") + (params.size ? "?" + params.toString() : "")

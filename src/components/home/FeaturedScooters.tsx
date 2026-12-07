@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { compareDisplayPrice } from "@/lib/vehicle-categories";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { PriceMatchBanner } from "@/components/home/PriceMatchBanner";
@@ -12,7 +13,7 @@ const HOME_FEATURED_PRODUCT_SLUGS = [
 ] as const;
 
 export async function FeaturedScooters() {
-  const preferredProductsUnordered = await prisma.product.findMany({
+  const preferredProducts = await prisma.product.findMany({
     where: {
       active: true,
       stock: { gt: 0 },
@@ -22,13 +23,6 @@ export async function FeaturedScooters() {
     include: { images: { orderBy: { order: "asc" } } },
   });
 
-  const productsBySlug = new Map(
-    preferredProductsUnordered.map((product) => [product.slug, product])
-  );
-  const preferredProducts = HOME_FEATURED_PRODUCT_SLUGS.flatMap((slug) => {
-    const product = productsBySlug.get(slug);
-    return product ? [product] : [];
-  });
   const fallbackProducts =
     preferredProducts.length < 3
       ? await prisma.product.findMany({
@@ -43,7 +37,7 @@ export async function FeaturedScooters() {
           take: 3 - preferredProducts.length,
         })
       : [];
-  const featuredProducts = [...preferredProducts, ...fallbackProducts];
+  const featuredProducts = [...preferredProducts, ...fallbackProducts].sort(compareDisplayPrice);
 
   return (
     <section className="section-pad container-custom">

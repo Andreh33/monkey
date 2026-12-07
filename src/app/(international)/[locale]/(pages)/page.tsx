@@ -4,6 +4,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { cardSelect, localizeCards } from "@/lib/catalog";
 import { getCategoryTree } from "@/lib/categories";
+import { compareDisplayPrice } from "@/lib/vehicle-categories";
 import { isLocale, localePath } from "@/lib/storefront-routes";
 import { copy, categoryLabel } from "@/lib/storefront-copy";
 import { staticMetadata } from "@/lib/storefront-legal";
@@ -32,13 +33,13 @@ export default async function Page({ params }: { params: { locale: string } }) {
   const [products, categories] = await Promise.all([
     prisma.product.findMany({
       where: { active: true, featured: true },
-      select: cardSelect,
+      select: { ...cardSelect, category: true },
       orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       take: 6,
     }),
     getCategoryTree({ onlyWithActiveProducts: true }),
   ]);
-  const cards = await localizeCards(products, locale);
+  const cards = await localizeCards(products.sort(compareDisplayPrice), locale);
   return (
     <>
       <section className="relative min-h-[500px] flex items-center overflow-hidden">
