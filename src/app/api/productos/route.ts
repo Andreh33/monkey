@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { allProductRows } from "@/lib/product-batches";
 import { slugify } from "@/lib/utils";
 import { revalidateCatalog } from "@/lib/catalog-cache";
 
@@ -41,12 +42,26 @@ async function requireAdmin() {
 
 export async function GET() {
   const admin = await requireAdmin();
-  const products = await prisma.product.findMany({
-    where: admin ? {} : { active: true },
+  const products = await allProductRows((after, take) => prisma.product.findMany({
+    where: { ...(!admin ? { active: true } : {}), ...(after ? { id: { gt: after } } : {}) },
     include: { images: { orderBy: { order: "asc" } } },
-    orderBy: { createdAt: "desc" },
+    orderBy: { id: "asc" }, take,
+  }));
+  products.sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
+  const encoder = new TextEncoder();
+  let offset = 0;
+  const body = new ReadableStream({
+    pull(controller) {
+      const batch = products.slice(offset, offset + 100);
+      controller.enqueue(encoder.encode((offset ? "," : "[") + JSON.stringify(batch).slice(1, -1)));
+      offset += batch.length;
+      if (offset >= products.length) {
+        controller.enqueue(encoder.encode("]"));
+        controller.close();
+      }
+    },
   });
-  return NextResponse.json(products, { headers: { "Cache-Control": "private, no-store" } });
+  return new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(req: Request) {

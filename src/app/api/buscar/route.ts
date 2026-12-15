@@ -22,6 +22,7 @@ export async function GET(req: Request) {
       name: true,
       brand: true,
       price: true,
+      stock: true,
       images: { orderBy: { order: "asc" }, take: 1, select: { url: true, alt: true } },
     },
     orderBy: { name: "asc" },

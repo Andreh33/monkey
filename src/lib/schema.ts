@@ -113,6 +113,7 @@ export function siteGraphSchema() {
 }
 
 type ProductForSchema = {
+  category?: string;
   slug: string;
   name: string;
   description: string;
@@ -147,12 +148,15 @@ function isVideoUrl(url: string): boolean {
  * No se inventa: si la ficha no lo dice, no se marca.
  */
 export function isDgtCertified(p: {
+  category?: string;
   name: string;
   sku?: string | null;
   subcategory?: string | null;
   description?: string | null;
 }): boolean {
+  if (p.category && p.category !== "patinete") return false;
   const hay = [p.name, p.sku, p.subcategory, p.description].filter(Boolean).join(" ");
+  if (/no apto.*v[ií]a p[uú]blica/i.test(hay)) return false;
   if (/\b(?:no|sin)\s+(?:est[aá]\s+)?homologa/i.test(hay)) return false;
   return /homologad|certificad|\bDGT\b|\bVMP\b/i.test(hay);
 }
@@ -214,6 +218,10 @@ function productProperties(p: ProductForSchema) {
  * devolución a cargo del cliente): son los dos campos que Google exige para
  * los resultados enriquecidos completos de "listado de comerciante".
  */
+export function isUsedProduct(product: { name: string; category?: string }) {
+  return product.category === "desguace" || /\b(?:usad[oa]s?|segunda mano|ocasi[oó]n|vueltas de uso|desguace)\b/i.test(product.name);
+}
+
 export function productSchema(product: ProductForSchema) {
   const url = `${SITE_URL}/tienda/${publicProductSlug(product.slug)}`;
   const currency = product.currency || "EUR";
@@ -242,7 +250,7 @@ export function productSchema(product: ProductForSchema) {
       url,
       price: product.price,
       priceCurrency: currency,
-      itemCondition: "https://schema.org/NewCondition",
+      itemCondition: isUsedProduct(product) ? "https://schema.org/UsedCondition" : "https://schema.org/NewCondition",
       availability:
         product.stock > 0
           ? "https://schema.org/InStock"

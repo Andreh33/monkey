@@ -108,7 +108,7 @@ export default async function Page({ params }: Props) {
                 {money(p.compareAt, locale, p.currency)}
               </p>
             )}
-            <p className={p.stock > 0 ? "text-success" : "text-text-muted"}>
+            <p className={p.stock > 0 ? "text-success" : "w-fit rounded-md bg-[#b00022] px-3 py-2 text-sm font-bold text-white"}>
               {p.stock > 0 ? d.available : d.soldOut}
             </p>
             <Purchase

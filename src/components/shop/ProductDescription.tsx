@@ -21,7 +21,7 @@ export function ProductDescription({ description }: { description: string }) {
           }`}
         >
           {paragraphs.map((p, i) => (
-            <p key={i}>{p}</p>
+            <p className="whitespace-pre-line" key={i}>{p}</p>
           ))}
         </div>
 

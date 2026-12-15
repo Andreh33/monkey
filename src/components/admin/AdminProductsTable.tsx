@@ -27,6 +27,11 @@ function normalizeSearch(value: string) {
 
 export function AdminProductsTable({ products }: { products: ProductRow[] }) {
   const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(100);
+  function search(value: string) {
+    setQuery(value);
+    setLimit(100);
+  }
   const inputRef = useRef<HTMLInputElement>(null);
   const indexedProducts = useMemo(() => products.map(product => ({
     product,
@@ -43,7 +48,7 @@ export function AdminProductsTable({ products }: { products: ProductRow[] }) {
         <label htmlFor="admin-products-search" className="mb-2 block text-sm font-semibold">Buscar productos</label>
         <div className="relative max-w-xl">
           <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-text-muted" />
-          <input ref={inputRef} id="admin-products-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Nombre, marca o referencia…" autoComplete="off" maxLength={160} aria-describedby="admin-products-search-help" className="input-base pl-10 pr-12" />
+          <input ref={inputRef} id="admin-products-search" type="search" value={query} onChange={event => search(event.target.value)} placeholder="Nombre, marca o referencia…" autoComplete="off" maxLength={160} aria-describedby="admin-products-search-help" className="input-base pl-10 pr-12" />
           {query && <button type="button" onClick={() => { setQuery(""); inputRef.current?.focus(); }} aria-label="Limpiar búsqueda" className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded text-text-secondary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-red"><X aria-hidden="true" size={18} /></button>}
         </div>
         <p id="admin-products-search-help" className="mt-2 text-xs text-text-muted">Busca también entre los productos ocultos. No hace falta escribir el nombre completo.</p>
@@ -63,7 +68,7 @@ export function AdminProductsTable({ products }: { products: ProductRow[] }) {
             </tr>
           </thead>
           <tbody>
-            {filteredProducts.map((p) => (
+            {filteredProducts.slice(0, limit).map((p) => (
               <tr key={p.id} className="border-t border-border hover:bg-bg-tertiary/30">
                 <td className="px-4 py-3">
                   <div className="relative w-12 h-14 rounded overflow-hidden bg-bg-tertiary">
@@ -102,6 +107,11 @@ export function AdminProductsTable({ products }: { products: ProductRow[] }) {
           </tbody>
         </table>
       </div>
+      {filteredProducts.length > limit && (
+        <button type="button" className="btn-outline mt-4" onClick={() => setLimit(n => n + 100)}>
+          Mostrar más productos ({limit} de {filteredProducts.length})
+        </button>
+      )}
     </>
   );
 }

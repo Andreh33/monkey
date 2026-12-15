@@ -13,6 +13,7 @@ export type ProductCardData = {
   name: string;
   brand?: string | null;
   price: number;
+  stock: number;
   compareAt?: number | null;
   maxSpeed?: number | null;
   range?: number | null;
@@ -47,7 +48,11 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             sizes="(max-width: 768px) 100vw, 33vw"
             className="object-cover opacity-0 scale-105 transition-all duration-500 group-hover:opacity-100 group-hover:scale-110"
           />
-          {product.featured && (
+          {product.stock <= 0 ? (
+            <span className="absolute top-3 left-3 rounded-md bg-[#b00022] px-3 py-2 text-xs font-bold uppercase tracking-wide text-white">
+              Sin stock
+            </span>
+          ) : product.featured && (
             <span
               className="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest rounded-full text-white"
               style={{ background: "linear-gradient(135deg, #FF2A2A 0%, #FF003C 100%)" }}

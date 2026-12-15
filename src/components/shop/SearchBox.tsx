@@ -12,6 +12,7 @@ type Result = {
   name: string;
   brand?: string | null;
   price: number;
+  stock: number;
   images: { url: string; alt?: string | null }[];
 };
 
@@ -151,6 +152,7 @@ export function SearchBox({
                           </span>
                         )}
                         <span className="block text-sm font-semibold truncate">{p.name}</span>
+                        {p.stock <= 0 && <span className="text-xs font-bold text-red-400">Sin stock</span>}
                       </span>
                       <span className="price-mono text-sm shrink-0">
                         {formatPrice(p.price)}

@@ -61,7 +61,7 @@ async function readCategoryTree(onlyWithActiveProducts: boolean): Promise<Catego
   return tree;
 }
 
-const publicCategoryTree = unstable_cache(() => readCategoryTree(true), ["public-category-tree-v7"], catalogCacheOptions);
+const publicCategoryTree = unstable_cache(() => readCategoryTree(true), ["public-category-tree-v8"], catalogCacheOptions);
 export function getCategoryTree(options: { onlyWithActiveProducts?: boolean } = {}): Promise<CategoryNode[]> {
   return options.onlyWithActiveProducts ? publicCategoryTree() : readCategoryTree(false);
 }

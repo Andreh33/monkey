@@ -405,6 +405,12 @@ const categories: Record<string, Record<Locale, string>> = {
     it: "Minimoto e minicross",
     pt: "Minimotos e minicross",
   },
+  "motos-circuito": { es: "Motos de circuito", fr: "Motos de piste", it: "Moto da pista", pt: "Motas de pista" },
+  karts: { es: "Karts", fr: "Karts", it: "Kart", pt: "Karts" },
+  "carpas-y-paddock": { es: "Carpas y paddock", fr: "Tentes et paddock", it: "Gazebo e paddock", pt: "Tendas e paddock" },
+  mantenimiento: { es: "Limpieza y mantenimiento", fr: "Nettoyage et entretien", it: "Pulizia e manutenzione", pt: "Limpeza e manutenção" },
+  desguace: { es: "Desguace", fr: "Véhicules pour pièces", it: "Veicoli per ricambi", pt: "Veículos para peças" },
+  "scooters-electricos": { es: "Scooters eléctricos", fr: "Scooters électriques", it: "Scooter elettrici", pt: "Scooters elétricas" },
   quads: {
     es: "Quads",
     fr: "Quads",

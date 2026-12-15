@@ -94,7 +94,7 @@ export function ProductTile({
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
           {p.stock <= 0 && (
-            <span className="absolute top-3 left-3 rounded-full bg-bg-primary/90 px-3 py-2 text-xs">
+            <span className="absolute top-3 left-3 rounded-md bg-[#b00022] px-3 py-2 text-xs font-bold uppercase tracking-wide text-white">
               {d.soldOut}
             </span>
           )}

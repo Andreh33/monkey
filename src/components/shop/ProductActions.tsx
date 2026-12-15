@@ -16,7 +16,10 @@ export function ProductActions({ product }: { product: BuyableProduct }) {
     <AddToCart product={product} />
     <a href={productWhatsAppUrl(product)} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center gap-3 rounded-md border border-[#20a95a] bg-[#08783e] px-5 py-3.5 text-white hover:bg-[#096b39]">
       <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
-      <span className="min-w-0 text-left leading-tight"><span className="block text-sm font-bold">¿Quieres comprarlo en tienda?</span><span className="mt-1 block text-xs text-white/90">Escríbenos por WhatsApp y te lo reservamos</span></span>
+      <span className="min-w-0 text-left leading-tight">
+        <span className="block text-sm font-bold">{product.stock > 0 ? "¿Quieres comprarlo en tienda?" : "¿Cuándo volverá a estar disponible?"}</span>
+        <span className="mt-1 block text-xs text-white/90">{product.stock > 0 ? "Escríbenos por WhatsApp y te lo reservamos" : "Pregunta por WhatsApp"}</span>
+      </span>
     </a>
     <button type="button" onClick={share} className="btn-outline w-full py-4"><Share2 size={16} />Compartir</button>
   </div>;

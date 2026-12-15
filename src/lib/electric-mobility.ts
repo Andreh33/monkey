@@ -8,6 +8,7 @@ const electricCategories = [
   "coches-electricos-infantiles",
 ];
 const electricSubcategories = [
+  { category: "motos-matriculables", subcategory: "scooters-electricos" },
   { category: "quads", subcategory: "mini-quads-electricos" },
   { category: "minimotos", subcategory: "minimotos-electricas" },
   { category: "pit-bikes", subcategory: "pit-bikes-electricas" },

@@ -10,6 +10,7 @@ type ProductForWhatsApp = {
   name: string;
   price: number;
   motorPower?: number | null;
+  stock?: number;
 };
 
 /**
@@ -20,6 +21,9 @@ type ProductForWhatsApp = {
  */
 export function productWhatsAppUrl(p: ProductForWhatsApp): string {
   const nombre = p.name.replace(/\s+/g, " ").trim();
+  if (p.stock != null && p.stock <= 0) {
+    return whatsAppUrl(`Hola, ¿sabéis cuándo volverá a estar disponible ${nombre}?`);
+  }
   const potencia = p.motorPower ? ` (${p.motorPower} W)` : "";
   return whatsAppUrl(
     `Hola, quiero comprar en tienda y reservar este producto: ${nombre}${potencia}. Lo he visto en la web por ${formatPrice(p.price)} €. ¿Podéis guardármelo?`

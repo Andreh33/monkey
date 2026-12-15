@@ -333,6 +333,7 @@ async function loadProducts() {
       name: p.name,
       brand: p.brand,
       price: p.price,
+      stock: p.stock,
       compareAt: p.compareAt,
       maxSpeed: p.maxSpeed,
       range: p.range,

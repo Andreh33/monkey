@@ -9,7 +9,7 @@ import Link from "next/link";
 import { Gauge, Battery, Zap, BatteryCharging, Weight, Users, Shield, Truck, Headphones, BookOpen, BadgeCheck } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { productSchema, productVideoSchema, breadcrumbSchema, isDgtCertified } from "@/lib/schema";
+import { productSchema, productVideoSchema, breadcrumbSchema, isDgtCertified, isUsedProduct } from "@/lib/schema";
 import { DB_TO_PUBLIC_SLUG } from "@/lib/slug-aliases";
 import { Breadcrumbs } from "@/components/blog/Breadcrumbs";
 import { equivalentLanguages, productLanguages } from "@/lib/storefront";
@@ -40,7 +40,9 @@ async function pageMetadata({ params }: { params: { slug: string } }) {
       ? `envío 24-48h (${formatPrice(p.shippingCost)} €)`
       : "envío gratis 24-48h";
   const dgt = isDgtCertified(p) ? " Homologado DGT con certificado VMP." : "";
-  const description =
+  const description = p.stock <= 0 || isUsedProduct(p) || p.category !== "patinete"
+    ? `${p.name} · ${formatPrice(p.price)} €${p.stock <= 0 ? " · Sin stock" : ""}. ${p.shortDesc}`.slice(0, 300)
+    :
     `Compra ${p.name} por ${formatPrice(p.price)} € con ${envio} a toda España.${dgt} Garantía 3 años, montado y probado en nuestro taller de Tarragona. ${p.shortDesc}`.slice(0, 300);
   return {
     title,
@@ -78,6 +80,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
   const fichaPath = `/tienda/${params.slug}`;
   const videoLd = productVideoSchema(product);
 
+  const used = isUsedProduct(product);
   const specs = [
     { icon: Gauge, label: "Velocidad máx.", value: product.maxSpeed ? `${product.maxSpeed} km/h` : "—" },
     { icon: Battery, label: "Autonomía", value: product.range ? `${product.range} km` : "—" },
@@ -85,7 +88,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
     { icon: BatteryCharging, label: "Batería", value: product.battery ?? "—" },
     { icon: Weight, label: "Peso", value: product.weight ? `${product.weight} kg` : "—" },
     { icon: Users, label: "Carga máx.", value: product.maxLoad ? `${product.maxLoad} kg` : "—" },
-  ];
+  ].filter(s => s.value !== "—");
 
   return (
     <>
@@ -119,6 +122,11 @@ export default async function ProductPage({ params }: { params: { slug: string }
               <p className="text-xs uppercase tracking-widest font-mono text-accent-orange">{product.brand}</p>
             )}
             <h1 className="display-lg leading-[0.95]">{product.name}</h1>
+            {product.stock <= 0 && (
+              <p className="w-fit rounded-md bg-[#b00022] px-3 py-2 text-sm font-bold text-white">
+                Sin stock · Este producto está agotado.
+              </p>
+            )}
             {homologadoDgt && (
               <Link
                 href="/patinetes-electricos-homologados-dgt"
@@ -142,7 +150,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
                 : <span className="font-semibold text-success">Envío gratuito</span>}
             </p>
 
-            <div className="grid grid-cols-2 gap-3">
+            {specs.length > 0 && <div className="grid grid-cols-2 gap-3">
               {specs.map((s) => {
                 const Icon = s.icon;
                 return (
@@ -155,15 +163,15 @@ export default async function ProductPage({ params }: { params: { slug: string }
                   </div>
                 );
               })}
-            </div>
+            </div>}
 
             <div id="comprar" className="scroll-mt-28">
               <ProductActions product={product} />
             </div>
 
             <div className="grid grid-cols-3 gap-3 pt-4 border-t border-border">
-              <Trust icon={Shield} text="Garantía 3 años" />
-              <Trust icon={Truck} text="Envío 24-48h" />
+              {!used && <Trust icon={Shield} text="Garantía 3 años" />}
+              {product.stock > 0 && <Trust icon={Truck} text="Envío 24-48h" />}
               <Trust icon={Headphones} text="Soporte técnico" />
             </div>
           </div>
@@ -174,7 +182,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
             <ReviewCta youtubeUrl={product.youtubeUrl} />
             <ProductDescription description={product.description} />
 
-            <div>
+            {(specs.length > 0 || product.sku || product.brand || homologadoDgt) && <div>
               <h2 className="font-display text-3xl tracking-wider mb-4">Especificaciones técnicas</h2>
               <div className="rounded-xl border border-border overflow-hidden">
                 <table className="w-full text-sm">
@@ -185,6 +193,12 @@ export default async function ProductPage({ params }: { params: { slug: string }
                         <td className="px-4 py-3 font-mono">{s.value}</td>
                       </tr>
                     ))}
+                    {product.sku && (
+                      <tr className="bg-bg-secondary">
+                        <td className="px-4 py-3 text-text-muted uppercase text-xs tracking-widest font-mono">Referencia</td>
+                        <td className="px-4 py-3 font-mono break-all">{product.sku}</td>
+                      </tr>
+                    )}
                     {product.brand && (
                       <tr className="bg-bg-secondary">
                         <td className="px-4 py-3 text-text-muted uppercase text-xs tracking-widest font-mono">Marca</td>
@@ -200,25 +214,25 @@ export default async function ProductPage({ params }: { params: { slug: string }
                   </tbody>
                 </table>
               </div>
-            </div>
+            </div>}
           </div>
 
           <aside>
             <h2 className="font-display text-3xl tracking-wider mb-4">Envío y garantía</h2>
             <div className="card-base p-5 space-y-4 text-sm text-text-secondary leading-relaxed">
               <div>
-                <p className="font-semibold text-white mb-1">Envío rápido</p>
-                <p>Enviamos en 24-48h a toda España peninsular. Recogida gratuita en nuestra tienda en Tarragona.</p>
+                <p className="font-semibold text-white mb-1">{product.stock > 0 ? "Envío rápido" : "Sin stock"}</p>
+                {product.stock > 0 && <p>Enviamos en 24-48h a toda España peninsular. Recogida gratuita en nuestra tienda en Tarragona.</p>}
                 <p className="mt-2 font-mono text-xs">
                   {product.shippingCost && product.shippingCost > 0
                     ? <>Coste de envío: <span className="text-white">{formatPrice(product.shippingCost)}€</span></>
                     : <span className="text-success">Envío gratuito a península</span>}
                 </p>
               </div>
-              <div>
+              {!used && <div>
                 <p className="font-semibold text-white mb-1">Garantía oficial</p>
                 <p>3 años de garantía del fabricante. Servicio técnico autorizado en nuestro taller.</p>
-              </div>
+              </div>}
               <div>
                 <p className="font-semibold text-white mb-1">Devolución en 14 días</p>
                 <p>
@@ -228,7 +242,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
                   </Link>.
                 </p>
               </div>
-              <div>
+              {product.category === "patinete" && !used && product.stock > 0 && <div>
                 <p className="font-semibold text-white mb-1">Configuración incluida</p>
                 <p>
                   Cada patinete sale del taller montado, ajustado a tu peso y probado en pista antes de la entrega.
@@ -238,7 +252,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
                   </Link>{" "}
                   de Tarragona.
                 </p>
-              </div>
+              </div>}
             </div>
 
             {esPatinete && (

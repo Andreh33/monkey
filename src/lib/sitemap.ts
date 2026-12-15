@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
+import { allProductRows } from "@/lib/product-batches";
 import { getAllPosts, BLOG_CATEGORIES, type BlogCategoryKey } from "@/lib/blog";
 import { getCategoryTree } from "@/lib/categories";
 import { ELECTRIC_MOBILITY_SLUG, isElectricMobilityProduct } from "@/lib/electric-mobility";
@@ -38,8 +39,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const categoryCounts = new Map<string, number>();
   let productCount = 0;
   try {
-    const products = await prisma.product.findMany({
-      where: { active: true },
+    const products = await allProductRows((after, take) => prisma.product.findMany({
+      where: { active: true, ...(after ? { id: { gt: after } } : {}) },
+      orderBy: { id: "asc" }, take,
       select: {
         id: true,
         slug: true,
@@ -50,7 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         subcategory: true,
         updatedAt: true,
       },
-    });
+    }));
     productCount = products.length;
     for (const p of products)
       categoryCounts.set(p.category, (categoryCounts.get(p.category) ?? 0) + 1);

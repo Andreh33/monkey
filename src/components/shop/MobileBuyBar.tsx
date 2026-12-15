@@ -36,7 +36,7 @@ export function MobileBuyBar({ product }: Props) {
           href={productWhatsAppUrl(product)}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Reservar ${product.name} por WhatsApp`}
+          aria-label={`${product.stock > 0 ? "Reservar" : "Preguntar por"} ${product.name} por WhatsApp`}
           className="w-11 h-11 shrink-0 rounded-md flex items-center justify-center"
           style={{ background: "#25D366" }}
         >
