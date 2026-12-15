@@ -42,8 +42,7 @@ async function pageMetadata({ params }: { params: { slug: string } }) {
   const dgt = isDgtCertified(p) ? " Homologado DGT con certificado VMP." : "";
   const description = p.stock <= 0 || isUsedProduct(p) || p.category !== "patinete"
     ? `${p.name} · ${formatPrice(p.price)} €${p.stock <= 0 ? " · Sin stock" : ""}. ${p.shortDesc}`.slice(0, 300)
-    :
-    `Compra ${p.name} por ${formatPrice(p.price)} € con ${envio} a toda España.${dgt} Garantía 3 años, montado y probado en nuestro taller de Tarragona. ${p.shortDesc}`.slice(0, 300);
+    : `Compra ${p.name} por ${formatPrice(p.price)} € con ${envio} a toda España.${dgt} Garantía 3 años, montado y probado en nuestro taller de Tarragona. ${p.shortDesc}`.slice(0, 300);
   return {
     title,
     description,
@@ -81,6 +80,9 @@ export default async function ProductPage({ params }: { params: { slug: string }
   const videoLd = productVideoSchema(product);
 
   const used = isUsedProduct(product);
+  const summary = product.shortDesc.startsWith(product.name + ". ")
+    ? product.shortDesc.slice(product.name.length + 2)
+    : product.shortDesc;
   const specs = [
     { icon: Gauge, label: "Velocidad máx.", value: product.maxSpeed ? `${product.maxSpeed} km/h` : "—" },
     { icon: Battery, label: "Autonomía", value: product.range ? `${product.range} km` : "—" },
@@ -136,7 +138,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
                 Homologado DGT · Certificado VMP
               </Link>
             )}
-            <p className="text-text-secondary text-lg leading-relaxed">{product.shortDesc}</p>
+            {summary && <p className="text-text-secondary text-lg leading-relaxed">{summary}</p>}
             <div className="flex items-end gap-3">
               <p className="price-mono text-5xl">{formatPrice(product.price)}<span className="currency">€</span></p>
               {product.compareAt && product.compareAt > product.price && (

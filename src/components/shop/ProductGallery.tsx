@@ -5,6 +5,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play } from "lucide-react";
 import { getYoutubeId, getYoutubeThumbnail } from "@/lib/youtube";
+import { productImageFit } from "@/lib/product-image";
 
 type Img = { url: string; alt?: string | null };
 
@@ -88,7 +89,7 @@ export function ProductGallery({
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 60vw"
-                className="object-cover"
+                className={productImageFit(current.url)}
                 style={{ filter: "saturate(1.1) contrast(1.05)" }}
               />
             ) : (

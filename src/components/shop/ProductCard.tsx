@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Gauge, Battery, Zap, ArrowRight } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
+import { productImageFit } from "@/lib/product-image";
 import { publicProductSlug } from "@/lib/slug-aliases";
 
 export type ProductCardData = {
@@ -39,14 +40,14 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             alt={product.images[0]?.alt ?? product.name}
             fill
             sizes="(max-width: 768px) 100vw, 33vw"
-            className="object-cover transition-all duration-500 group-hover:opacity-0"
+            className={`${productImageFit(cover)} transition-all duration-500 group-hover:opacity-0`}
           />
           <Image
             src={second}
             alt={product.name}
             fill
             sizes="(max-width: 768px) 100vw, 33vw"
-            className="object-cover opacity-0 scale-105 transition-all duration-500 group-hover:opacity-100 group-hover:scale-110"
+            className={`${productImageFit(second)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
           />
           {product.stock <= 0 ? (
             <span className="absolute top-3 left-3 rounded-md bg-[#b00022] px-3 py-2 text-xs font-bold uppercase tracking-wide text-white">
