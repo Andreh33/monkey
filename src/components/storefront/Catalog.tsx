@@ -18,6 +18,14 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { CategoryFields } from "./CategoryFields";
 import { safeMetadata } from "@/lib/not-found-metadata";
 import { ELECTRIC_MOBILITY_SLUG, electricMobilityDescription } from "@/lib/electric-mobility";
+import { CHILDREN_SLUG, childrenDescription } from "@/lib/children-catalog";
+
+function catalogIntro(slug: string, locale: Locale) {
+  if (slug === CHILDREN_SLUG) return childrenDescription[locale];
+  if (slug === ELECTRIC_MOBILITY_SLUG) return electricMobilityDescription[locale];
+  return copy[locale].intro;
+}
+
 export async function catalogMetadata(
   locale: Locale,
   input: QueryInput,
@@ -50,7 +58,7 @@ async function resolveCatalogMetadata(
     (query.page > 1 ? ` · ${d.page} ${query.page}` : "");
   return {
     title: { absolute: `${title} · Monkey` },
-    description: query.cat === ELECTRIC_MOBILITY_SLUG ? electricMobilityDescription[locale] : d.intro,
+    description: catalogIntro(query.cat, locale),
     alternates: {
       canonical: catalogPath(locale, clean),
       ...(indexable
@@ -161,7 +169,22 @@ export async function Catalog({
             ? categoryLabel(category.slug, category.name, locale)
             : d.shop}
         </h1>
-        <p className="text-text-secondary mt-4 max-w-2xl">{query.cat === ELECTRIC_MOBILITY_SLUG ? electricMobilityDescription[locale] : d.intro}</p>
+        <p className="text-text-secondary mt-4 max-w-2xl">{catalogIntro(query.cat, locale)}</p>
+        {category?.slug === CHILDREN_SLUG && (
+          <nav aria-label={d.subcategory} className="mt-6 flex flex-wrap gap-2">
+            {[{ slug: "", name: d.all }, ...category.subcategories].map(({ slug, name }) => (
+              <Link
+                key={slug}
+                href={catalogPath(locale, { ...query, sub: slug }, 1)}
+                prefetch={false}
+                aria-current={query.sub === slug ? "page" : undefined}
+                className="rounded-full border border-border px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:border-accent-red aria-[current=page]:border-accent-red aria-[current=page]:bg-accent-red"
+              >
+                {categoryLabel(slug, name, locale)}
+              </Link>
+            ))}
+          </nav>
+        )}
       </section>
       <form
         key={catalogPath(locale, query)}

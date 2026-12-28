@@ -165,6 +165,35 @@ test('public reads reuse Next data cache; admin edits invalidate prices and chec
     assert.equal(member.id, 'electric-0');
     const sharedQuote = await service.quote({ items: [{ productId: member.id, quantity: 1 }], country: 'ES', postalCode: '43001' });
     assert.equal(sharedQuote.totalCents, 40500, 'checkout uses the same product and shipping regardless of discovery category');
+
+    // A separate discovery path must not clone products, bypass active filters
+    // or inherit the source category's subcategory constraint.
+    for (const [id, category, name, description, active, stock] of [
+      ['kid-1', 'patinete', 'Patinete infantil', '', true, 0],
+      ['kid-2', 'bicicleta', 'Bici', 'Bicicleta para niños', true, 5],
+      ['kid-3', 'recambio', 'Rueda infantil', '', true, 5],
+      ['kid-4', 'drift', 'Drift', '', false, 5],
+      ['kid-5', 'bicicleta', 'Mini plegable para adultos', '', true, 5],
+      ['kid-6', 'patinete', 'Dualtron Mini', 'El pequeño de la familia, con ruedas pequeñas', true, 1],
+      ['kid-7', 'bicicleta', 'Bicicleta eléctrica 500W Roan RFN Evo Racing 18" - Azul', '', true, 1],
+    ] as const) {
+      await db.product.create({ data: {
+        ...original, id, slug: id, category, name, description, active, stock, subcategory: 'original',
+      } });
+    }
+    await request(() => load('src/lib/catalog-cache.ts').revalidateCatalog());
+    const kids = (sub = '', q = '') => request(() => catalog.loadCatalog({ cat: 'infantil', sub, q }, 'es')) as Promise<any>;
+    const collection = await kids();
+    assert.equal(collection.total, 3);
+    assert.deepEqual(collection.category.subcategories.map((s: any) => s.slug), ['bicis', 'patinetes']);
+    assert.equal((await kids('patinetes')).products[0].stock, 0);
+    assert.deepEqual((await kids('bicis')).products.map((p: any) => p.id), ['kid-2', 'kid-7']);
+    assert.equal((await kids('bicis', 'Patinete')).total, 0);
+    assert.equal((await request(() => catalog.findPublicProduct('kid-1')) as any).category, 'patinete');
+    assert.ok(!(await categories.getCategoryTree()).some((c: any) => c.slug === 'infantil'));
+    await db.product.update({ where: { id: 'kid-2' }, data: { active: false } });
+    await request(() => load('src/lib/catalog-cache.ts').revalidateCatalog());
+    assert.equal((await kids()).total, 2);
   } finally {
     (globalThis as any).__incrementalCache = previous;
     await db.$disconnect();

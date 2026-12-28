@@ -4,7 +4,8 @@ import { catalogCacheOptions } from "./catalog-cache-policy";
 import type { Prisma } from "@prisma/client";
 import { notFound, permanentRedirect } from "next/navigation";
 import { prisma } from "./prisma";
-import { getCategoryTree } from "./categories";
+import { CHILDREN_SLUG } from "./children-catalog";
+import { publicCatalogGroups } from "./categories";
 import {
   catalogQuery,
   DEFAULT_CATALOG_SORT,
@@ -59,7 +60,7 @@ const readCatalogPage = unstable_cache(async (where: Prisma.ProductWhereInput, o
     prisma.product.count({ where }),
   ]);
   return { products, total };
-}, ["public-catalog-page-v11"], catalogCacheOptions);
+}, ["public-catalog-page-v12"], catalogCacheOptions);
 
 const readBrands = unstable_cache(() => prisma.product.groupBy({
   by: ["brand"], where: { active: true, brand: { not: null } }, orderBy: { brand: "asc" },
@@ -74,7 +75,7 @@ const load = cache(async (key: string) => {
   if (!query.valid) notFound();
   const legacyPath = legacyVehicleCategoryPath(input, locale);
   if (legacyPath) permanentRedirect(legacyPath);
-  const categories = await getCategoryTree({ onlyWithActiveProducts: true });
+  const { tree: categories, childrenIds } = await publicCatalogGroups();
   const category = categories.find((c) => c.slug === query.cat);
   if (query.cat && !category) notFound();
   if (
@@ -84,8 +85,12 @@ const load = cache(async (key: string) => {
     notFound();
   const where: Prisma.ProductWhereInput = { active: true };
   if (query.cat === ELECTRIC_MOBILITY_SLUG) where.AND = [electricMobilityWhere()];
-  else if (query.cat) where.category = query.cat;
-  if (query.sub) where.subcategory = query.sub;
+  else if (query.cat === CHILDREN_SLUG) {
+    where.id = { in: query.sub ? childrenIds[query.sub] : Object.values(childrenIds).flat() };
+  } else {
+    if (query.cat) where.category = query.cat;
+    if (query.sub) where.subcategory = query.sub;
+  }
   if (query.brand) where.brand = query.brand;
   if (query.price === "0-500") where.price = { lte: 500 };
   if (query.price === "500-1000") where.price = { gte: 500, lte: 1000 };

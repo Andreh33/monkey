@@ -375,6 +375,11 @@ export const copy: Record<Locale, StoreCopy> = {
   },
 };
 const categories: Record<string, Record<Locale, string>> = {
+  infantil: { es: "Infantil", fr: "Enfants", it: "Bambini", pt: "Infantil" },
+  bicis: { es: "Bicis", fr: "Vélos", it: "Bici", pt: "Bicicletas" },
+  patinetes: { es: "Patinetes", fr: "Trottinettes", it: "Monopattini", pt: "Trotinetes" },
+  coches: { es: "Coches", fr: "Voitures", it: "Auto", pt: "Carros" },
+  motos: { es: "Motos", fr: "Motos", it: "Moto", pt: "Motas" },
   patinete: {
     es: "Patinetes eléctricos",
     fr: "Trottinettes électriques",

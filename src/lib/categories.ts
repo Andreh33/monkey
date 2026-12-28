@@ -1,3 +1,4 @@
+import { childrenCollection, childrenSources } from "./children-catalog";
 import { prisma } from "@/lib/prisma";
 import { unstable_cache } from "next/cache";
 import { catalogCacheOptions } from "./catalog-cache-policy";
@@ -24,7 +25,7 @@ export type CategoryNode = {
  * `order` y luego alfabéticamente. Se usa en la navbar (megamenú), la tienda
  * (filtros), el formulario de productos y el panel de admin.
  */
-async function readCategoryTree(onlyWithActiveProducts: boolean): Promise<CategoryNode[]> {
+async function readCategoryTree(onlyWithActiveProducts: boolean) {
   const cats = await prisma.category.findMany({
     orderBy: [{ order: "asc" }, { name: "asc" }],
     include: {
@@ -55,13 +56,21 @@ async function readCategoryTree(onlyWithActiveProducts: boolean): Promise<Catego
   }));
   // Only public navigation exposes this automatic collection. Admins continue
   // assigning the real product category; no second product or stock is created.
+  const children = childrenCollection(visibleCategories && childrenSources.some(slug => visibleCategories.has(slug))
+    ? await prisma.product.findMany({
+        where: { active: true, category: { in: childrenSources } },
+        select: { id: true, category: true, slug: true, name: true, shortDesc: true, description: true },
+        orderBy: { id: "asc" },
+      })
+    : []);
+  if (children.category.subcategories.length) tree.unshift(children.category);
   if (onlyWithActiveProducts && await prisma.product.count({
     where: { active: true, AND: [electricMobilityWhere()] },
   })) tree.unshift(electricMobilityCategory);
-  return tree;
+  return { tree, childrenIds: children.ids };
 }
 
-const publicCategoryTree = unstable_cache(() => readCategoryTree(true), ["public-category-tree-v8"], catalogCacheOptions);
-export function getCategoryTree(options: { onlyWithActiveProducts?: boolean } = {}): Promise<CategoryNode[]> {
-  return options.onlyWithActiveProducts ? publicCategoryTree() : readCategoryTree(false);
+export const publicCatalogGroups = unstable_cache(() => readCategoryTree(true), ["public-category-tree-v10"], catalogCacheOptions);
+export async function getCategoryTree(options: { onlyWithActiveProducts?: boolean } = {}): Promise<CategoryNode[]> {
+  return (await (options.onlyWithActiveProducts ? publicCatalogGroups() : readCategoryTree(false))).tree;
 }

@@ -14,6 +14,7 @@ const links = [
   { href: "/", label: "Inicio" },
   { href: "/tienda", label: "Tienda" },
   { href: "/reparaciones", label: "Reparaciones" },
+  { href: "/seguro", label: "Seguro" },
   { href: "/matriculaciones", label: "Matriculaciones" },
   { href: "/blog", label: "Blog" },
   { href: "/nosotros", label: "Nosotros" },
@@ -68,7 +69,7 @@ export function Navbar({ categories = [] }: { categories?: CategoryNode[] }) {
                 key={l.href}
                 href={l.href}
                 className={cn(
-                  "px-4 py-2 text-[13px] font-semibold uppercase tracking-wider rounded-md transition-colors duration-200",
+                  "px-2 2xl:px-3 py-2 text-[13px] font-semibold uppercase tracking-wider rounded-md transition-colors duration-200",
                   pathname === l.href
                     ? "text-white bg-bg-tertiary"
                     : "text-text-secondary hover:text-white hover:bg-bg-tertiary"
@@ -121,7 +122,15 @@ export function Navbar({ categories = [] }: { categories?: CategoryNode[] }) {
 
       {/* Mobile menu */}
       {open && (
-        <nav className="xl:hidden border-t border-border bg-bg-primary/95 backdrop-blur-xl">
+        <nav
+          className="xl:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-border bg-bg-primary/95 backdrop-blur-xl"
+          onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest("a")) {
+              setOpen(false);
+              setMobileShopOpen(false);
+            }
+          }}
+        >
           <div className="container-custom py-4 flex flex-col gap-1">
             {links.map((l) => {
               if (l.href === "/tienda" && hasMenu) {
@@ -170,7 +179,7 @@ function MegaMenu({ active, categories }: { active: boolean; categories: Categor
       <Link
         href="/tienda"
         className={cn(
-          "flex items-center gap-1 px-4 py-2 text-[13px] font-semibold uppercase tracking-wider rounded-md transition-colors duration-200",
+          "flex items-center gap-1 px-2 2xl:px-3 py-2 text-[13px] font-semibold uppercase tracking-wider rounded-md transition-colors duration-200",
           active
             ? "text-white bg-bg-tertiary"
             : "text-text-secondary group-hover:text-white group-hover:bg-bg-tertiary"
@@ -182,7 +191,7 @@ function MegaMenu({ active, categories }: { active: boolean; categories: Categor
 
       {/* El pt-3 crea un puente invisible para que el hover no se corte. */}
       <div className="absolute left-0 top-full pt-3 z-50 hidden group-hover:block group-focus-within:block">
-        <div className="w-[min(92vw,640px)] max-h-[70vh] overflow-y-auto overscroll-contain rounded-xl border border-border bg-[rgba(40,40,47,0.6)] backdrop-blur-xl shadow-2xl p-5">
+        <div className="w-[min(92vw,640px)] max-h-[70vh] overflow-y-auto overscroll-contain rounded-xl border border-border bg-[rgba(22,22,26,0.98)] backdrop-blur-xl shadow-2xl p-5">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-5">
             {categories.map((c) => (
               <div key={c.id} className="min-w-0">
@@ -197,7 +206,7 @@ function MegaMenu({ active, categories }: { active: boolean; categories: Categor
                     {c.subcategories.map((s) => (
                       <li key={s.id}>
                         <Link
-                          href={`/tienda?cat=${c.slug}&sub=${s.slug}`}
+                          prefetch={false} href={`/tienda?cat=${c.slug}&sub=${s.slug}`}
                           className="block text-[13px] text-text-secondary hover:text-white transition-colors truncate"
                         >
                           {s.name}
@@ -268,7 +277,7 @@ function MobileShop({
                   {c.subcategories.map((s) => (
                     <li key={s.id}>
                       <Link
-                        href={`/tienda?cat=${c.slug}&sub=${s.slug}`}
+                        prefetch={false} href={`/tienda?cat=${c.slug}&sub=${s.slug}`}
                         className="block px-2 py-1 text-[13px] text-text-secondary hover:text-white"
                       >
                         {s.name}

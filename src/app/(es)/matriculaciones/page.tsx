@@ -8,6 +8,7 @@ import {
   Headphones,
   LockKeyhole,
 } from "lucide-react";
+import { PartnerRegistration } from "@/components/registration/PartnerServices";
 import { ScooterRegistrationForm } from "@/components/registration/ScooterRegistrationForm";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { registrationPrices } from "@/lib/registration";
@@ -43,44 +44,37 @@ const steps = [
 export default function MatriculacionesPage() {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-border bg-bg-secondary">
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-          style={{
-            background:
-              "radial-gradient(circle at 78% 22%, rgba(255,42,42,0.25), transparent 34%)",
-          }}
-        />
-        <div className="container-custom relative py-16 sm:py-20 lg:py-24">
-          <ScrollReveal>
-            <div className="max-w-4xl">
-              <p className="eyebrow mb-3">★ GESTIÓN DE MATRÍCULAS VMP ★</p>
-              <h1 className="display-xl text-[2.9rem] sm:text-[clamp(3.5rem,9vw,9rem)]">
-                Matricula tu patinete{" "}
-                <span className="text-gradient">sin complicaciones</span>
-              </h1>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-text-secondary">
-                Envíanos la documentación y gestionamos la solicitud contigo. Si
-                aún no tienes el certificado, te contactamos para explicarte el
-                siguiente paso.
-              </p>
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <span className="rounded-full border border-accent-red/40 bg-accent-red/10 px-4 py-2 text-sm font-semibold text-white">
-                  Gestión: {registrationPrices.service} + envío: {registrationPrices.shipping}
-                </span>
-                <span className="text-sm font-semibold text-white">Total: {registrationPrices.total}</span>
-                <span className="inline-flex items-center gap-2 text-sm text-text-muted">
-                  <LockKeyhole className="h-4 w-4 text-success" />
-                  Certificados con acceso privado
-                </span>
-              </div>
-            </div>
-          </ScrollReveal>
+      <section className="border-b border-border bg-bg-secondary">
+        <div className="container-custom py-10 sm:py-14">
+          <h1 className="display-xl text-[clamp(2.8rem,7vw,6.5rem)]">
+            Matricula tu <span className="text-gradient">patinete</span>
+          </h1>
+          <p className="mt-4 text-text-secondary">
+            Elige quién tramitará tu solicitud. Solo tienes que completar una de las dos opciones.
+          </p>
+          <nav aria-label="Opciones de matriculación" className="mt-6 grid max-w-3xl gap-3 sm:grid-cols-2">
+            <a className="rounded-xl border border-border bg-bg-primary p-4 transition-colors hover:border-accent-red" href="#matricula-patinete">
+              <strong className="flex items-center justify-between gap-2">Registro con Sergi Lores <span aria-hidden="true">↓</span></strong>
+              <span className="mt-1 block text-sm text-text-secondary">47 € con la tasa de la DGT incluida</span>
+            </a>
+            <a className="rounded-xl border border-border bg-bg-primary p-4 transition-colors hover:border-accent-red" href="#solicitud-monopatin">
+              <strong className="flex items-center justify-between gap-2">Solicitud con MonoPatín <span aria-hidden="true">↓</span></strong>
+              <span className="mt-1 block text-sm text-text-secondary">{registrationPrices.total} por gestión y envío</span>
+            </a>
+          </nav>
         </div>
       </section>
 
-      <section className="container-custom section-pad-sm">
+      <PartnerRegistration />
+
+      <section id="solicitud-monopatin" className="container-custom section-pad-sm scroll-mt-24 border-t border-border">
+        <h2 className="font-display text-5xl sm:text-7xl">Solicitud con MonoPatín</h2>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-text-secondary">
+          Envíanos la documentación y gestionamos la solicitud contigo. Si aún no tienes el certificado, te explicamos el siguiente paso.
+        </p>
+        <p className="mb-8 mt-4 font-semibold">
+          Gestión {registrationPrices.service} + envío {registrationPrices.shipping} · Total {registrationPrices.total}
+        </p>
         <div className="grid gap-4 md:grid-cols-3">
           {steps.map((step, index) => {
             const Icon = step.icon;

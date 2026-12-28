@@ -62,7 +62,7 @@ export function RegistrationCta() {
                 </p>
               </div>
               <Link
-                href="/matriculaciones"
+                href="/matriculaciones#solicitud-monopatin"
                 className="btn-primary w-full py-4 text-base sm:w-auto"
               >
                 Solicitar matriculación

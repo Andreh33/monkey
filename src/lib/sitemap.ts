@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { allProductRows } from "@/lib/product-batches";
 import { getAllPosts, BLOG_CATEGORIES, type BlogCategoryKey } from "@/lib/blog";
+import { CHILDREN_SLUG, childrenGroup } from "@/lib/children-catalog";
 import { getCategoryTree } from "@/lib/categories";
 import { ELECTRIC_MOBILITY_SLUG, isElectricMobilityProduct } from "@/lib/electric-mobility";
 import { publicProductSlug } from "@/lib/slug-aliases";
@@ -27,7 +28,7 @@ export const revalidate = 3600;
  * REAL de cambio (updatedAt del producto, date/updated del post).
  */
 const STATIC_LASTMOD = new Date("2026-07-08");
-const REGISTRATION_LASTMOD = new Date("2026-07-27");
+const REGISTRATION_LASTMOD = new Date("2026-12-28");
 // Fixed editorial publication date; never replace this with the build clock.
 const TRANSLATION_LASTMOD = new Date("2026-10-25");
 
@@ -56,6 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     productCount = products.length;
     for (const p of products)
       categoryCounts.set(p.category, (categoryCounts.get(p.category) ?? 0) + 1);
+    categoryCounts.set(CHILDREN_SLUG, products.filter(childrenGroup).length);
     categoryCounts.set(ELECTRIC_MOBILITY_SLUG, products.filter(isElectricMobilityProduct).length);
     productRoutes = products.flatMap((p) =>
       productLanguages(p).map((locale) => ({
@@ -116,6 +118,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: STATIC_LASTMOD,
       changeFrequency: "monthly",
       priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/seguro`,
+      lastModified: REGISTRATION_LASTMOD,
+      changeFrequency: "monthly",
+      priority: 0.8,
     },
     {
       url: `${SITE_URL}/matriculaciones`,
@@ -210,7 +218,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     routes.flatMap((route) => {
       const path = route.url.replace(SITE_URL, "");
       const eligible: readonly Locale[] =
-        path === "/patinetes-electricos-homologados-dgt"
+        path === "/seguro" || path === "/patinetes-electricos-homologados-dgt"
           ? ["es"]
           : staticLanguages(path);
       return eligible.map((locale) => ({

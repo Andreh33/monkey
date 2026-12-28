@@ -26,6 +26,7 @@ export function StoreHeader({ locale }: { locale: Locale }) {
           {[
             ["/tienda", d.shop],
             ["/reparaciones", d.repairs],
+            ["/seguro", { es: "Seguro", fr: "Assurance (ES)", it: "Assicurazione (ES)", pt: "Seguro (ES)" }[locale]],
             ["/matriculaciones", d.registration],
             ["/nosotros", d.about],
             ["/contacto", d.contact],
@@ -33,7 +34,8 @@ export function StoreHeader({ locale }: { locale: Locale }) {
             <Link
               className="hover:text-accent-orange"
               key={url}
-              href={localePath(locale, url)}
+              href={url === "/seguro" ? url : localePath(locale, url)}
+              hrefLang={url === "/seguro" ? "es" : undefined}
             >
               {label}
             </Link>
@@ -69,7 +71,8 @@ export function StoreFooter({ locale }: { locale: Locale }) {
           ].map(([url, label]) => (
             <Link
               key={url}
-              href={localePath(locale, url)}
+              href={url === "/seguro" ? url : localePath(locale, url)}
+              hrefLang={url === "/seguro" ? "es" : undefined}
               className="hover:text-accent-orange"
             >
               {label}
