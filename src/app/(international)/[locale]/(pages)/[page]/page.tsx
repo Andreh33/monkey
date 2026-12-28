@@ -1,3 +1,4 @@
+import { DGT_REGISTRATION_URL } from "@/lib/dgt-registration";
 import type { Metadata } from "next";
 import { CartPage } from "@/components/shop/CartPage";
 import { CheckoutPage } from "@/components/shop/CheckoutPage";
@@ -74,7 +75,7 @@ function pageMetadata({ params }: Props): Metadata {
       locale,
       "/" + slug,
       entry?.title ?? titleFor(locale, slug),
-      legalSlugs.includes(slug) ? undefined : d.intro,
+      legalSlugs.includes(slug) ? undefined : slug === "matriculaciones" ? d.registrationText : d.intro,
     ),
     ...(missing || privatePage
       ? { alternates: { canonical: localePath(locale, "/" + slug) } }
@@ -208,13 +209,16 @@ export default function Page({ params }: Props) {
             </p>
             {slug === "nosotros" && <p>{d.aboutMore}</p>}
             <p>C/ Jaume I, 5 · 43005 Tarragona · {countryName(locale)}</p>
-            <Link
-              className="btn-primary"
-              href={localePath(locale, "/contacto")}
-            >
-              {d.contact}
-            </Link>
-            {slug !== "nosotros" && (
+            {slug === "matriculaciones" ? (
+              <a className="btn-primary" href={DGT_REGISTRATION_URL} target="_blank" rel="noopener noreferrer" hrefLang="es">
+                {d.spanishForm} ↗
+              </a>
+            ) : (
+              <Link className="btn-primary" href={localePath(locale, "/contacto")}>
+                {d.contact}
+              </Link>
+            )}
+            {slug === "reparaciones" && (
               <div>
                 <Link className="btn-outline" href={"/" + slug} hrefLang="es">
                   {d.spanishForm} ↗

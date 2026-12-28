@@ -1,3 +1,4 @@
+import { DGT_REGISTRATION_PRICE, DGT_REGISTRATION_URL } from "@/lib/dgt-registration";
 import { Barlow } from "next/font/google";
 import { InsuranceQuote } from "./InsuranceQuote";
 import "./partner-services.css";
@@ -24,14 +25,13 @@ export function PartnerRegistration() {
     <section id="matricula-patinete" className={barlow.variable + " tm-service scroll-mt-24"}>
       <Lightning />
       <div className="tm-in">
-        <p className="tm-pre">MonoPatín en colaboración con Sergi Lores</p>
-        <h2>Registra tu<br className="tm-br" /> patinete en la DGT</h2>
+        <h1>Registra tu<br className="tm-br" /> patinete en la DGT</h1>
         <p className="tm-claves"><span>Sin certificado digital</span><span>En menos de 24 h</span></p>
         <p className="tm-intro">Para circular, tu patinete tiene que estar inscrito en el registro de vehículos de la DGT. Nosotros nos encargamos de todo el trámite: sin colas, sin papeleo y sin certificado digital.</p>
         <div className="tm-mat">
           <div className="tm-cob">
             <span className="tm-tag tm-obl">Obligatorio</span>
-            <h3>Registro en la DGT</h3>
+            <h2>Registro en la DGT</h2>
             <ul>
               <li>Inscribimos tu patinete en el registro de vehículos de la DGT en menos de 24 h</li>
               <li>No necesitas certificado digital: nos encargamos de todo</li>
@@ -39,8 +39,8 @@ export function PartnerRegistration() {
             </ul>
           </div>
           <div className="tm-cob">
-            <div className="tm-precio"><span className="tm-desde">todo incluido</span>47 €<small>tasa DGT incluida</small></div>
-            <a className="tm-btn2" href="https://www.slgestions.com/m/monopatin" target="_blank" rel="noopener noreferrer">Registrar mi patinete</a>
+            <div className="tm-precio"><span className="tm-desde">todo incluido</span>{DGT_REGISTRATION_PRICE}<small>tasa DGT incluida</small></div>
+            <a className="tm-btn2" href={DGT_REGISTRATION_URL} target="_blank" rel="noopener noreferrer">Registrar mi patinete</a>
             <p className="tm-peq">Se abre la página de inscripción en una pestaña nueva.</p>
           </div>
         </div>
@@ -102,7 +102,7 @@ export function ScooterInsurance() {
           <InsuranceQuote />
           <p className="tm-nota">Te enviamos el presupuesto por WhatsApp y, si quieres, también por email o te llamamos. Sin compromiso.</p>
         </div>
-        <p className="tm-cruce">¿Tu patinete todavía no está matriculado? <a href="/matriculaciones#matricula-patinete">Te lo registramos en la DGT en menos de 24 h por 47 €</a></p>
+        <p className="tm-cruce">¿Tu patinete todavía no está matriculado? <a href="/matriculaciones#matricula-patinete">Te lo registramos en la DGT en menos de 24 h por {DGT_REGISTRATION_PRICE}</a></p>
         <p className="tm-legal">Seguro de Occident mediado por Sergio Lores Gálvez, agente exclusivo de Occident, inscrito en el Registro de Distribuidores de Seguros de la DGSFP con la clave C046845486855P. Precios orientativos; el precio final depende de los datos del conductor y del patinete.</p>
       </div>
     </section>

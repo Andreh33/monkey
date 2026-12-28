@@ -1,17 +1,11 @@
 import { NextResponse } from "next/server";
-import { getRegistrationPaymentUrl } from "@/lib/registration-payment";
 
 export const dynamic = "force-dynamic";
 
+// Do not expose the former Stripe link to old tabs or bookmarked requests.
 export async function GET() {
-  const paymentUrl = await getRegistrationPaymentUrl();
-
   return NextResponse.json(
-    { ok: true, paymentUrl },
-    {
-      headers: {
-        "Cache-Control": "no-store, max-age=0",
-      },
-    }
+    { ok: false, paymentUrl: null },
+    { status: 410, headers: { "Cache-Control": "no-store" } }
   );
 }

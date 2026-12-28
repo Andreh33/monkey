@@ -6,7 +6,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
-import { registrationPrices } from "@/lib/registration";
+import { DGT_REGISTRATION_PRICE } from "@/lib/dgt-registration";
 
 export function RegistrationCta() {
   return (
@@ -29,16 +29,16 @@ export function RegistrationCta() {
                   Nuevo servicio
                 </span>
                 <span className="text-xs font-mono uppercase tracking-wider text-text-muted">
-                  Gestión {registrationPrices.service} + envío {registrationPrices.shipping} · Total {registrationPrices.total}
+                  {DGT_REGISTRATION_PRICE} · Tasa de la DGT incluida
                 </span>
               </div>
               <h2 className="display-lg max-w-3xl">
-                Matriculamos tu{" "}
+                Registra tu{" "}
                 <span className="text-gradient">patinete eléctrico</span>
               </h2>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-text-secondary sm:text-lg">
-                Envíanos los datos del titular y una copia del certificado. Si
-                todavía no lo tienes, te explicamos cómo conseguirlo.
+                Inscríbelo en la DGT en menos de 24 horas y recibe el certificado
+                por WhatsApp o correo electrónico.
               </p>
               <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm text-text-secondary">
                 <span className="inline-flex items-center gap-2">
@@ -47,7 +47,7 @@ export function RegistrationCta() {
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-success" />
-                  Documentación protegida
+                  Sin certificado digital
                 </span>
               </div>
             </div>
@@ -62,10 +62,10 @@ export function RegistrationCta() {
                 </p>
               </div>
               <Link
-                href="/matriculaciones#solicitud-monopatin"
+                href="/matriculaciones"
                 className="btn-primary w-full py-4 text-base sm:w-auto"
               >
-                Solicitar matriculación
+                Registrar mi patinete
                 <ArrowUpRight className="h-5 w-5" />
               </Link>
             </div>
