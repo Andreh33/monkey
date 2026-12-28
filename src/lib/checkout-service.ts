@@ -52,7 +52,9 @@ export function buildStripeSessionParams(order: Order, token: string, origin: st
     })),
     shipping_options: [{ shipping_rate_data: { display_name: ({ es: "Envío", fr: "Livraison", it: "Spedizione", pt: "Envio" } as Record<string, string>)[order.locale] ?? "Envío", type: "fixed_amount", fixed_amount: { amount: order.shippingCents!, currency: "eur" } } }],
     success_url: `${origin}${prefix}/checkout/confirmacion?token=${token}`,
-    cancel_url: `${origin}${prefix}/checkout?cancelled=1&token=${token}`,
+    cancel_url: items.some(item => item.plate)
+      ? `${origin}/placas?cancelled=1&token=${token}`
+      : `${origin}${prefix}/checkout?cancelled=1&token=${token}`,
     expires_at: Math.floor(order.expiresAt!.getTime() / 1000),
   };
 }
@@ -87,13 +89,17 @@ export function createCheckoutService({ db, gateway, origin, encryptionSecret, n
   async function release(tx: Prisma.TransactionClient, order: Order, status: "EXPIRED" | "FAILED") {
     const updated = await tx.order.updateMany({ where: { id: order.id, status: "PENDING", stockReleased: false }, data: { status, stockReleased: true } });
     if (updated.count) {
-      for (const item of orderItems(order)) await tx.product.updateMany({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } });
-      stockChanges.add(tx);
+      for (const item of orderItems(order)) {
+        if (item.plate) continue;
+        await tx.product.updateMany({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } });
+        stockChanges.add(tx);
+      }
     }
   }
 
   async function allocateReleasedStock(tx: Prisma.TransactionClient, order: Order) {
-    const items = orderItems(order);
+    const items = orderItems(order).filter(item => !item.plate);
+    if (!items.length) return true;
     const available = await tx.product.findMany({ where: { id: { in: items.map(item => item.productId) } }, select: { id: true, stock: true } });
     if (items.some(item => (available.find(product => product.id === item.productId)?.stock ?? 0) < item.quantity)) return false;
     for (const item of items) {
@@ -167,7 +173,7 @@ export function createCheckoutService({ db, gateway, origin, encryptionSecret, n
   async function quote(raw: CheckoutQuoteInput) {
     const input = checkoutQuoteSchema.parse(raw);
     await reconcileExpiredReservations();
-    const products = await db.product.findMany({ where: { id: { in: input.items.map(item => item.productId) } }, include: { images: { orderBy: { order: "asc" }, take: 1 } } });
+    const products = input.items[0].plate ? [] : await db.product.findMany({ where: { id: { in: input.items.map(item => item.productId) } }, include: { images: { orderBy: { order: "asc" }, take: 1 } } });
     return buildCheckoutQuote(input.items, products, input.country, input.postalCode, input.promoCode);
   }
 
@@ -181,9 +187,10 @@ export function createCheckoutService({ db, gateway, origin, encryptionSecret, n
         const existing = await tx.order.findUnique({ where: { checkoutTokenHash } });
         if (existing) return existing;
         if (reservationOwnerHash && await tx.order.count({ where: { reservationOwnerHash, status: "PENDING", stockReleased: false } }) >= 5) throw new CheckoutError("TOO_MANY_CHECKOUTS", "Hay varios pagos pendientes. Termina o cancela uno antes de iniciar otro.", 429);
-        const products = await tx.product.findMany({ where: { id: { in: input.items.map(item => item.productId) } }, include: { images: { orderBy: { order: "asc" }, take: 1 } } });
+        const products = input.items[0].plate ? [] : await tx.product.findMany({ where: { id: { in: input.items.map(item => item.productId) } }, include: { images: { orderBy: { order: "asc" }, take: 1 } } });
         const priced = buildCheckoutQuote(input.items, products, input.customer.country, input.customer.postalCode, input.promoCode);
         for (const item of priced.items) {
+          if (item.plate) continue; // Made to order, with no warehouse reservation.
           const reserved = await tx.product.updateMany({ where: { id: item.productId, active: true, stock: { gte: item.quantity } }, data: { stock: { decrement: item.quantity } } });
           if (reserved.count !== 1) throw new CheckoutError("INSUFFICIENT_STOCK", `No hay unidades suficientes de ${item.name}.`, 409, item.productId);
           stockChanges.add(tx);
@@ -226,7 +233,7 @@ export function createCheckoutService({ db, gateway, origin, encryptionSecret, n
     return order;
   }
   function publicStatus(order: Order): CheckoutStatusResult {
-    return { orderId: order.id, status: order.status as CheckoutStatusResult["status"], paid: order.status === "PAID", createdAt: order.createdAt.toISOString(), items: orderItems(order), subtotalCents: order.subtotalCents!, shippingCents: order.shippingCents!, totalCents: order.totalCents!, discountCents: order.discountCents, promoCode: order.promoCode, currency: "EUR" };
+    return { orderId: order.id, status: order.status as CheckoutStatusResult["status"], paid: order.status === "PAID", createdAt: order.createdAt.toISOString(), items: orderItems(order).map(({ plate: _privateEngraving, ...line }) => line), subtotalCents: order.subtotalCents!, shippingCents: order.shippingCents!, totalCents: order.totalCents!, discountCents: order.discountCents, promoCode: order.promoCode, currency: "EUR" };
   }
   async function status(token: string) {
     let order = await findTokenOrder(token);

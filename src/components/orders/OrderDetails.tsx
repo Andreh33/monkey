@@ -20,6 +20,23 @@ export function OrderDetails({ order }: { order: Order }) {
         </address>
       </section>
     </div>
+    {items.map(({ plate }, i) => plate && (
+      <section key={i} className="card-base p-5">
+        <h2 className="font-display text-2xl mb-4">Datos de grabado de la placa VMP</h2>
+        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            ["Marca", plate.brand], ["Modelo", plate.model], ["Versión", plate.version || "—"],
+            ["N.º de serie", plate.serial], ["Certificado VMP", plate.certificate],
+            ["Año de fabricación", plate.year], ["Velocidad máxima", "25 km/h"], ["Montaje", plate.kitLabel],
+          ].map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-xs text-text-secondary">{label}</dt>
+              <dd className="font-mono break-words select-all">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
     <section className="card-base overflow-hidden">
       <div className="p-5 border-b border-border"><h2 className="font-display text-2xl">Productos del pedido</h2><p className="text-xs text-text-muted mt-1">Importes guardados al hacer el pedido.</p></div>
       <div className="overflow-x-auto"><table className="w-full text-sm">

@@ -1,3 +1,5 @@
+import { PLATE_ID, type PlateInput } from "../src/lib/vmp-plates";
+import { orderItems } from "../src/lib/order-display";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
@@ -267,4 +269,40 @@ test("pending asynchronous payments cannot starve recovery of later expired rese
   assert.equal(await db.order.count({ where: { status: "EXPIRED" } }), 1);
   assert.equal((await db.product.findUniqueOrThrow({ where: { id: "p1" } })).stock, 17);
   assert.equal(await db.order.count({ where: { status: "PENDING" } }), 3);
+}));
+
+test("custom plates use server pricing, preserve private order details and never touch inventory", () => fixture(async (db, gateway, service) => {
+  const plate: PlateInput = { certificate: "B1132", version: "", year: 2025, serial: "PRIVATE-123", kit: "machined", confirmed: true };
+  const line = { productId: PLATE_ID, quantity: 1, plate };
+  const request = { ...input("f"), items: [line] };
+  const result = await service.create(request);
+  assert.deepEqual(await service.create(request), result);
+  await assert.rejects(service.create({ ...request, items: [{ ...line, plate: { ...plate, serial: "CHANGED" } }] }), (e: any) => e.code === "CHECKOUT_CHANGED");
+  const params = gateway.params[0];
+  assert.equal(params.line_items[0].price_data.unit_amount, 4300);
+  assert.equal(params.shipping_options[0].shipping_rate_data.fixed_amount.amount, 0);
+  assert.ok(params.cancel_url.startsWith("https://shop.example.test/placas?cancelled=1&token="));
+  assert.ok(!JSON.stringify(params).includes(plate.serial));
+  assert.equal(gateway.sessions.size, 1);
+  const session = [...gateway.sessions.values()][0];
+  session.status = "complete";
+  session.payment_status = "paid";
+  await service.processEvent({ id: "evt_plate", type: "checkout.session.completed", session });
+  const order = await db.order.findUniqueOrThrow({ where: { id: result.orderId } });
+  assert.equal(order.status, "PAID");
+  assert.equal(order.stockIssue, false);
+  assert.equal(order.totalCents, 4300);
+  assert.equal(order.addressLine1, customer.addressLine1);
+  const saved = orderItems(order.items)[0].plate!;
+  assert.equal(saved.serial, plate.serial);
+  assert.equal(saved.brand, "Xiaomi");
+  assert.equal(saved.model, "DDHBC01XB");
+  assert.match(saved.kitLabel, /mecanizado/);
+  const status = await service.status(request.checkoutToken);
+  assert.equal(status.paid, true);
+  assert.ok(!JSON.stringify(status).includes(plate.serial));
+  await service.create({ ...request, checkoutToken: "a".repeat(64) });
+  assert.equal((await service.cancel("a".repeat(64))).status, "EXPIRED");
+  assert.equal((await db.product.findUniqueOrThrow({ where: { id: "p1" } })).stock, 5);
+  assert.equal(await db.product.count(), 1);
 }));

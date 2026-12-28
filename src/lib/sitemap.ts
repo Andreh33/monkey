@@ -126,6 +126,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
+      url: `${SITE_URL}/placas`,
+      lastModified: REGISTRATION_LASTMOD,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
       url: `${SITE_URL}/matriculaciones`,
       lastModified: REGISTRATION_LASTMOD,
       changeFrequency: "monthly",
@@ -218,7 +224,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     routes.flatMap((route) => {
       const path = route.url.replace(SITE_URL, "");
       const eligible: readonly Locale[] =
-        path === "/seguro" || path === "/patinetes-electricos-homologados-dgt"
+        path === "/seguro" || path === "/placas" || path === "/patinetes-electricos-homologados-dgt"
           ? ["es"]
           : staticLanguages(path);
       return eligible.map((locale) => ({

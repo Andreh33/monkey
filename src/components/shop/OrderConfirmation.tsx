@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CheckCircle2, Clock3, CircleAlert } from "lucide-react";
 import { useCart, useCartHydration } from "@/lib/cart-store";
 import { checkoutCopy, checkoutMoney } from "@/lib/checkout-copy";
-import type { CheckoutStatusResult } from "@/lib/checkout-types";
+import { PLATE_ID, type CheckoutStatusResult } from "@/lib/checkout-types";
 import { localePath, type Locale } from "@/lib/storefront-routes";
 import { CheckoutSteps } from "./CartPage";
 import { CheckoutSummary } from "./CheckoutSummary";
@@ -40,12 +40,14 @@ export function OrderConfirmation({ locale = "es", token }: { locale?: Locale; t
     return () => { controller.abort(); clearTimeout(timer); };
   }, [token, revision, d.confirmationError]);
   useEffect(() => {
-    if (hydrated && data?.paid && data.status === "PAID") consumeOrder(data.orderId, data.items);
+    if (hydrated && data?.paid && data.status === "PAID" && !data.items.some(item => item.productId === PLATE_ID)) consumeOrder(data.orderId, data.items);
   }, [data, hydrated, consumeOrder]);
   const paid = Boolean(data?.paid && data.status === "PAID");
   const pending = data?.status === "PENDING";
   const title = paid ? d.paidTitle : pending ? d.pendingTitle : data?.status === "EXPIRED" ? d.expiredTitle : data?.status === "FAILED" ? d.failedTitle : d.checking;
-  const body = paid ? d.paidBody : pending ? d.pendingBody : data?.status === "EXPIRED" ? d.expiredBody : data?.status === "FAILED" ? d.failedBody : "";
+  const plateOrder = data?.items.some(item => item.productId === PLATE_ID);
+  const retryPlate = plateOrder && !paid && !pending;
+  const body = retryPlate ? "No se ha confirmado el cobro. Puedes volver a personalizar tu placa." : paid ? d.paidBody : pending ? d.pendingBody : data?.status === "EXPIRED" ? d.expiredBody : data?.status === "FAILED" ? d.failedBody : "";
   return <section className="container-custom py-10 sm:py-16">
     <CheckoutSteps locale={locale} step={3} />
     <div className="max-w-3xl mb-10" role="status" aria-live="polite">
@@ -61,7 +63,8 @@ export function OrderConfirmation({ locale = "es", token }: { locale?: Locale; t
     </div>}
     <div className="flex flex-wrap gap-4 mt-8">
       {!paid && <button type="button" onClick={() => setRevision(n => n + 1)} disabled={loading} className="btn-outline disabled:opacity-50">{d.refreshStatus}</button>}
-      <Link href={localePath(locale, paid ? "/tienda" : "/carrito")} className="btn-primary">{paid ? d.keepShopping : d.backCart}</Link>
+      {retryPlate ? <Link href="/placas" className="btn-primary">Volver a Placas</Link> :
+        <Link href={localePath(locale, paid || plateOrder ? "/tienda" : "/carrito")} className="btn-primary">{paid || plateOrder ? d.keepShopping : d.backCart}</Link>}
       <Link href={localePath(locale, "/contacto")} className="btn-outline">{d.contact}</Link>
     </div>
   </section>;

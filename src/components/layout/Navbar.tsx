@@ -16,6 +16,7 @@ const links = [
   { href: "/reparaciones", label: "Reparaciones" },
   { href: "/seguro", label: "Seguro" },
   { href: "/matriculaciones", label: "Matriculaciones" },
+  { href: "/placas", label: "Placas" },
   { href: "/blog", label: "Blog" },
   { href: "/nosotros", label: "Nosotros" },
   { href: "/contacto", label: "Contacto" },
@@ -52,7 +53,7 @@ export function Navbar({ categories = [] }: { categories?: CategoryNode[] }) {
           : "bg-bg-primary/55 backdrop-blur-md border-transparent py-3"
       )}
     >
-      <div className="container-custom flex items-center justify-between gap-6">
+      <div className="container-custom flex items-center justify-between gap-3 2xl:gap-6">
         <Link href="/" className="flex items-center gap-2 shrink-0">
           <span className="font-display text-2xl sm:text-3xl tracking-wider">
             MONOPATIN<span className="text-gradient">·SHOP</span>
@@ -69,7 +70,7 @@ export function Navbar({ categories = [] }: { categories?: CategoryNode[] }) {
                 key={l.href}
                 href={l.href}
                 className={cn(
-                  "px-2 2xl:px-3 py-2 text-[13px] font-semibold uppercase tracking-wider rounded-md transition-colors duration-200",
+                  "px-1.5 2xl:px-3 py-2 text-xs 2xl:text-[13px] font-semibold uppercase tracking-wider rounded-md transition-colors duration-200",
                   pathname === l.href
                     ? "text-white bg-bg-tertiary"
                     : "text-text-secondary hover:text-white hover:bg-bg-tertiary"
@@ -179,7 +180,7 @@ function MegaMenu({ active, categories }: { active: boolean; categories: Categor
       <Link
         href="/tienda"
         className={cn(
-          "flex items-center gap-1 px-2 2xl:px-3 py-2 text-[13px] font-semibold uppercase tracking-wider rounded-md transition-colors duration-200",
+          "flex items-center gap-1 px-1.5 2xl:px-3 py-2 text-xs 2xl:text-[13px] font-semibold uppercase tracking-wider rounded-md transition-colors duration-200",
           active
             ? "text-white bg-bg-tertiary"
             : "text-text-secondary group-hover:text-white group-hover:bg-bg-tertiary"

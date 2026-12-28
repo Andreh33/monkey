@@ -1,0 +1,66 @@
+.hero {
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  background: radial-gradient(ellipse at 75% 65%, #251519, transparent 53%), #0b0b0e;
+  border-bottom: 1px solid var(--color-border);
+}
+.cover {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  grid-template-areas: "title plate" "details plate";
+  padding-block: clamp(54px, 6vw, 94px);
+  column-gap: 2rem;
+}
+.headline { grid-area: title; min-width: 0; }
+.details { grid-area: details; margin-top: 1.35rem; }
+.title {
+  font-size: clamp(3.2rem, 8.15vw, 7.25rem);
+  margin: 22px 0 0;
+  line-height: .89;
+}
+.stage {
+  grid-area: plate;
+  position: relative;
+  min-width: 0;
+  padding-top: 12%;
+}
+.stage::before, .stage::after {
+  content: "";
+  position: absolute;
+  inset: -85% -45%;
+  z-index: -1;
+  pointer-events: none;
+}
+.stage::before {
+  background: radial-gradient(ellipse at center, #ff003c35, transparent 46%),
+    repeating-radial-gradient(circle at center, transparent 0 59px, #ffffff10 60px, transparent 61px);
+  mask-image: radial-gradient(ellipse, black, transparent 72%);
+}
+.stage::after {
+  background: linear-gradient(108deg, transparent 51%, #ff003c25 51.08%, #ff003c10 61%, transparent 61.1%);
+}
+.sample {
+  margin: 0 auto 15%;
+  width: 96%;
+  transform: perspective(1050px) rotateY(-12deg) rotateX(12deg) rotateZ(-10deg);
+  filter: drop-shadow(0 26px 18px #000b);
+  transition: transform .6s cubic-bezier(.22,1,.36,1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .stage:hover .sample { transform: perspective(1050px) rotateY(0deg) rotateX(0deg) rotateZ(-2deg); }
+}
+@media(max-width: 899px) {
+  .cover { display: block; padding-block: 36px; max-width: 660px; }
+  .stage { padding-top: 11%; }
+  .sample { width: 92%; margin-bottom: 11%; }
+  .title { margin-top: 16px; font-size: clamp(2.85rem, 15vw, 5.3rem); }
+  .title span { display: inline; }
+  .headline p { font-size: .66rem; letter-spacing: .1em; }
+  .details > a { width: 100%; }
+}
+@media(max-width: 520px) {
+  .title span { display: block; }
+  .title { font-size: 16.4vw; }
+}

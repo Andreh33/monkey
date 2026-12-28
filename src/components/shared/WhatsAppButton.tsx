@@ -7,7 +7,8 @@ import { motion, AnimatePresence } from "framer-motion";
 export function WhatsAppButton() {
   const [show, setShow] = useState(false);
   const pathname = usePathname();
-  const hide = pathname?.startsWith("/admin");
+  // Placas has its own contextual WhatsApp links alongside the order form.
+  const hide = pathname?.startsWith("/admin") || pathname === "/placas";
   // En las fichas de producto la barra de compra móvil ya lleva WhatsApp: para
   // no solaparse, el botón flotante se oculta en móvil y solo aparece en
   // escritorio (donde no hay barra inferior). El slash final acota a

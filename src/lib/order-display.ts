@@ -1,3 +1,5 @@
+import type { PlateDetails } from "./vmp-plates";
+
 export const fulfillmentLabels: Record<string, string> = {
   UNFULFILLED: "Sin preparar", PREPARING: "En preparación", SHIPPED: "Enviado", DELIVERED: "Entregado",
 };
@@ -15,7 +17,7 @@ export function orderTotalCents(order: { totalCents?: number | null; total: numb
 }
 export const formatOrderMoney = (cents: number) => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(cents / 100);
 export const orderReference = (id: string) => `#${id.slice(-8).toUpperCase()}`;
-export type DisplayOrderItem = { productId: string; name: string; quantity: number; unitPriceCents: number; lineTotalCents: number };
+export type DisplayOrderItem = { plate?: PlateDetails; productId: string; name: string; quantity: number; unitPriceCents: number; lineTotalCents: number };
 export function orderItems(raw: string): DisplayOrderItem[] {
   try {
     const data: unknown = JSON.parse(raw);
@@ -27,7 +29,10 @@ export function orderItems(raw: string): DisplayOrderItem[] {
       const unitPriceCents = item.unitPriceCents === undefined ? Math.round(Number(item.price) * 100) : Number(item.unitPriceCents);
       if (typeof item.name !== "string" || !Number.isSafeInteger(quantity) || quantity < 1 || !Number.isSafeInteger(unitPriceCents) || unitPriceCents < 0) return [];
       const lineTotalCents = Number.isSafeInteger(item.lineTotalCents) && Number(item.lineTotalCents) >= 0 ? Number(item.lineTotalCents) : quantity * unitPriceCents;
-      return [{ productId: String(item.productId ?? item.id ?? ""), name: item.name, quantity, unitPriceCents, lineTotalCents }];
+      const plate = item.plate as Partial<PlateDetails> | undefined;
+      const engraving = plate && [plate.brand, plate.model, plate.version, plate.serial, plate.certificate, plate.kitLabel].every(v => typeof v === "string")
+        && Number.isInteger(plate.year) ? { plate: plate as PlateDetails } : {};
+      return [{ ...engraving, productId: String(item.productId ?? item.id ?? ""), name: item.name, quantity, unitPriceCents, lineTotalCents }];
     });
   } catch { return []; }
 }

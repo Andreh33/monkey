@@ -44,6 +44,7 @@ export function PartnerRegistration() {
             <p className="tm-peq">Se abre la página de inscripción en una pestaña nueva.</p>
           </div>
         </div>
+        <p className="tm-cruce">¿Has perdido la placa de fábrica de tu patinete certificado? <a href="/placas">Pide una placa de recambio</a></p>
         <p className="tm-cruce">Recuerda que para circular también necesitas el seguro de responsabilidad civil. <a href="/seguro#seguro-patinete">Calcula el precio de tu seguro</a></p>
       </div>
     </section>

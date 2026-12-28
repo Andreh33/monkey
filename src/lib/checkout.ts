@@ -1,3 +1,4 @@
+import { PLATE_ID, peninsularPostcode, plateInputSchema, plateTotal, resolvePlate } from "./vmp-plates";
 import { z } from "zod";
 import type { CheckoutCountry, CheckoutLineInput, CheckoutQuote } from "./checkout-types";
 import { CHECKOUT_COUNTRIES } from "./checkout-types";
@@ -6,7 +7,13 @@ export { CHECKOUT_COUNTRIES } from "./checkout-types";
 
 export const checkoutTokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
 const countrySchema = z.enum(CHECKOUT_COUNTRIES);
-const lineSchema = z.object({ productId: z.string().min(1).max(160), quantity: z.number().int().min(1).max(99) }).strict();
+const lineSchema = z.object({
+  productId: z.string().min(1).max(160),
+  quantity: z.number().int().min(1).max(99),
+  plate: plateInputSchema.optional(),
+}).strict().refine(line => line.productId === PLATE_ID
+  ? Boolean(line.plate) && line.quantity === 1
+  : !line.plate);
 const promoCodeSchema = z.string().trim().max(64).transform(value => value.toLowerCase()).optional();
 export const checkoutQuoteSchema = z.object({ items: z.array(lineSchema).min(1).max(50), country: countrySchema, postalCode: z.string().trim().max(20).optional(), promoCode: promoCodeSchema }).strict();
 export const checkoutCustomerSchema = z.object({
@@ -37,6 +44,14 @@ export type CheckoutCatalogProduct = {
 };
 
 export function normalizedLines(items: CheckoutLineInput[]): CheckoutLineInput[] {
+  if (items.some(item => item.productId === PLATE_ID || item.plate)) {
+    const [item] = items;
+    if (items.length !== 1 || item.productId !== PLATE_ID || item.quantity !== 1 || !item.plate) {
+      throw new CheckoutError("INVALID_CART", "Cada placa personalizada se pide por separado.");
+    }
+    // A changed serial, version or mounting option is a different checkout.
+    return [{ productId: PLATE_ID, quantity: 1, plate: plateInputSchema.parse(item.plate) }];
+  }
   const quantities = new Map<string, number>();
   for (const item of items) quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
   return [...quantities].sort(([a], [b]) => a.localeCompare(b)).map(([productId, quantity]) => {
@@ -50,12 +65,30 @@ export function moneyToCents(value: number): number {
   return Math.round((value + Number.EPSILON) * 100);
 }
 
-export function buildCheckoutQuote(items: CheckoutLineInput[], products: CheckoutCatalogProduct[], country: CheckoutCountry, _postalCode?: string, rawPromoCode?: string): CheckoutQuote {
+export function buildCheckoutQuote(items: CheckoutLineInput[], products: CheckoutCatalogProduct[], country: CheckoutCountry, postalCode?: string, rawPromoCode?: string): CheckoutQuote {
   if (!CHECKOUT_COUNTRIES.includes(country)) throw new CheckoutError("UNSUPPORTED_DESTINATION", "No está disponible el envío al país seleccionado.");
   if (!items.length || items.length > 50) throw new CheckoutError("INVALID_CART", "El carrito debe contener entre 1 y 50 productos.");
+  const normalized = normalizedLines(items);
+  if (normalized[0].plate) {
+    if (country !== "ES" || (postalCode && !peninsularPostcode(postalCode))) {
+      throw new CheckoutError("UNSUPPORTED_DESTINATION", "El envío incluido de la placa solo está disponible en España peninsular.");
+    }
+    if (rawPromoCode?.trim()) throw new CheckoutError("INVALID_PROMO_CODE", "Esta placa no admite descuentos.");
+    const plate = resolvePlate(normalized[0].plate);
+    const total = plateTotal(plate.kit);
+    return {
+      items: [{
+        productId: PLATE_ID, slug: "placas", quantity: 1, stock: 1, plate,
+        name: "Placa identificativa VMP · " + plate.kitLabel,
+        unitPriceCents: total, lineTotalCents: total, shippingUnitCents: 0,
+      }],
+      subtotalCents: total, shippingCents: 0, totalCents: total, currency: "EUR",
+      allowedCountries: ["ES"], discountCents: 0, promoCode: null,
+    };
+  }
   const byId = new Map(products.map(product => [product.id, product]));
   let allowedCountries: CheckoutCountry[] = [...CHECKOUT_COUNTRIES];
-  const lines = normalizedLines(items).map(({ productId, quantity }) => {
+  const lines = normalized.map(({ productId, quantity }) => {
     const product = byId.get(productId);
     if (!product || !product.active || product.currency.toUpperCase() !== "EUR" || !product.images.length) throw new CheckoutError("PRODUCT_UNAVAILABLE", "Uno de los productos ya no está disponible.", 409, productId);
     let destinations: CheckoutCountry[] = ["ES"];
