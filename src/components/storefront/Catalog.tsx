@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { productImageFit } from "@/lib/product-image";
+import { productImageFit, productImageProps } from "@/lib/product-image";
 import { loadCatalog, localizeCards } from "@/lib/catalog";
 import { copy, categoryLabel } from "@/lib/storefront-copy";
 import {
@@ -96,10 +96,9 @@ export function ProductTile({
       <Link href={localePath(locale, `/tienda/${publicProductSlug(p.slug)}`)}>
         <div className="relative aspect-[4/5] bg-bg-tertiary overflow-hidden">
           <Image
-            src={p.images[0]?.url ?? "/imagenes/local-01.jpeg"}
+            {...productImageProps(p.images[0]?.url ?? "/imagenes/local-01.jpeg", "card")}
             alt={p.name}
             fill
-            sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw"
             className={`${productImageFit(p.images[0]?.url)} transition-transform duration-500 group-hover:scale-105`}
           />
           {p.stock <= 0 && (

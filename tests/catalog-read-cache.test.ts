@@ -194,6 +194,29 @@ test('public reads reuse Next data cache; admin edits invalidate prices and chec
     await db.product.update({ where: { id: 'kid-2' }, data: { active: false } });
     await request(() => load('src/lib/catalog-cache.ts').revalidateCatalog());
     assert.equal((await kids()).total, 2);
+
+    // One cached shortlist must cover both the leading and the remaining products.
+    for (let i = 0; i < 6; i++) await db.product.create({ data: {
+      ...original, id: 'rel-' + i, slug: 'rel-' + i, category: 'related', price: 10 - i,
+      featured: i === 0, createdAt: new Date(2026, 0, i + 1), active: i !== 5,
+    } });
+    const recommendations = (id: string) => request(() => catalog.relatedProductCards(id, 'related')) as Promise<{ id: string; stock: number }[]>;
+    const relatedIds = async (id: string) => (await recommendations(id)).map(p => p.id);
+    const beforeRelated = entries.size;
+    assert.deepEqual(await relatedIds('rel-0'), ['rel-4', 'rel-3', 'rel-2']);
+    const firstRelated = queries;
+    assert.deepEqual(await relatedIds('rel-4'), ['rel-3', 'rel-2', 'rel-0']);
+    assert.deepEqual(await relatedIds('rel-1'), ['rel-4', 'rel-3', 'rel-0']);
+    assert.equal(queries, firstRelated);
+    assert.equal(entries.size, beforeRelated + 1);
+    await db.product.updateMany({ where: { id: { in: ['rel-2', 'rel-3', 'rel-4'] } }, data: { active: false } });
+    await db.product.update({ where: { id: 'rel-1' }, data: { stock: 0 } });
+    await request(() => load('src/lib/catalog-cache.ts').revalidateCatalog());
+    const sparse = await recommendations('rel-0');
+    assert.equal(sparse.length, 3);
+    assert.equal(new Set(sparse.map(p => p.id)).size, 3);
+    assert.equal(sparse.find(p => p.id === 'rel-1')?.stock, 0);
+    assert.deepEqual(sparse.filter(p => p.id.startsWith('rel-')).map(p => p.id), ['rel-1']);
   } finally {
     (globalThis as any).__incrementalCache = previous;
     await db.$disconnect();

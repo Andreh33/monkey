@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Gauge, Battery, Zap, ArrowRight } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
-import { productImageFit } from "@/lib/product-image";
+import { productImageFit, productImageProps } from "@/lib/product-image";
 import { publicProductSlug } from "@/lib/slug-aliases";
 
 export type ProductCardData = {
@@ -36,17 +36,15 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       <Link href={`/tienda/${publicProductSlug(product.slug)}`} className="block">
         <div className="relative aspect-[4/5] overflow-hidden bg-bg-tertiary">
           <Image
-            src={cover}
+            {...productImageProps(cover, "card")}
             alt={product.images[0]?.alt ?? product.name}
             fill
-            sizes="(max-width: 768px) 100vw, 33vw"
             className={`${productImageFit(cover)} transition-all duration-500 group-hover:opacity-0`}
           />
           <Image
-            src={second}
+            {...productImageProps(second, "card")}
             alt={product.name}
             fill
-            sizes="(max-width: 768px) 100vw, 33vw"
             className={`${productImageFit(second)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
           />
           {product.stock <= 0 ? (

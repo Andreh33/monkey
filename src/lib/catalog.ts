@@ -149,17 +149,24 @@ export const findPublicProduct = cache(async (slug: string) => {
   return product ? { ...product, createdAt: new Date(product.createdAt), updatedAt: new Date(product.updatedAt) } : null;
 });
 
-export const relatedProductCards = unstable_cache(async (id: string, category: string) => {
+// Cache the same shortlist for every product in a category. One extra card
+// lets us exclude the current item before applying the display order.
+const readRelatedCandidates = unstable_cache(async (category: string) => {
   const related = await prisma.product.findMany({
-    where: { active: true, id: { not: id }, category }, select: { ...cardSelect, category: true },
-    orderBy: [{ featured: "desc" }, { createdAt: "desc" }], take: 3,
+    where: { active: true, category }, select: { ...cardSelect, category: true },
+    orderBy: [{ featured: "desc" }, { createdAt: "desc" }], take: 4,
   });
-  if (related.length < 3) related.push(...await prisma.product.findMany({
-    where: { active: true, id: { notIn: [id, ...related.map(p => p.id)] } }, select: { ...cardSelect, category: true },
-    orderBy: [{ featured: "desc" }, { createdAt: "desc" }], take: 3 - related.length,
+  if (related.length < 4) related.push(...await prisma.product.findMany({
+    where: { active: true, id: { notIn: related.map(p => p.id) } }, select: { ...cardSelect, category: true },
+    orderBy: [{ featured: "desc" }, { createdAt: "desc" }], take: 4 - related.length,
   }));
-  return related.sort(compareDisplayPrice);
-}, ["public-related-cards-v6"], catalogCacheOptions);
+  return related;
+}, ["public-related-candidates-v1"], catalogCacheOptions);
+
+export async function relatedProductCards(id: string, category: string) {
+  const candidates = await readRelatedCandidates(category);
+  return candidates.filter(p => p.id !== id).slice(0, 3).sort(compareDisplayPrice);
+}
 
 const readTranslationSources = unstable_cache((ids: string[]) => prisma.product.findMany({
   where: { id: { in: ids }, active: true },

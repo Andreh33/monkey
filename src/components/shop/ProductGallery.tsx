@@ -5,7 +5,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play } from "lucide-react";
 import { getYoutubeId, getYoutubeThumbnail } from "@/lib/youtube";
-import { productImageFit } from "@/lib/product-image";
+import { productImageFit, productImageProps } from "@/lib/product-image";
 
 type Img = { url: string; alt?: string | null };
 
@@ -57,12 +57,12 @@ export function ProductGallery({
             aria-label={s.kind === "video" ? "Video" : `${{es:'Imagen',fr:'Image',it:'Immagine',pt:'Imagem'}[locale]} ${i + 1}`}
           >
             <Image
-              src={s.kind === "image" ? s.url : s.thumb}
+              {...(s.kind === "image"
+                ? productImageProps(s.url, "thumbnail", i === 0)
+                : { src: s.thumb, unoptimized: true })}
               alt={s.alt}
               fill
-              sizes="80px"
               className="object-cover"
-              unoptimized={s.kind === "video"}
             />
             {s.kind === "video" && (
               <span className="absolute inset-0 flex items-center justify-center bg-black/40">
@@ -84,11 +84,10 @@ export function ProductGallery({
           >
             {current.kind === "image" ? (
               <Image
-                src={current.url}
+                {...productImageProps(current.url, "gallery")}
                 alt={current.alt}
                 fill
                 priority
-                sizes="(max-width: 1024px) 100vw, 60vw"
                 className={productImageFit(current.url)}
                 style={{ filter: "saturate(1.1) contrast(1.05)" }}
               />
