@@ -5,9 +5,9 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play } from "lucide-react";
 import { getYoutubeId, getYoutubeThumbnail } from "@/lib/youtube";
-import { productImageFit, productImageProps } from "@/lib/product-image";
+import { galleryPreviewProps, productImageFit, productImageProps } from "@/lib/product-image";
 
-type Img = { url: string; alt?: string | null };
+type Img = { url: string; alt?: string | null; preview?: string };
 
 export function ProductGallery({
   images,
@@ -25,11 +25,11 @@ export function ProductGallery({
   const videoId = youtubeUrl ? getYoutubeId(youtubeUrl) : null;
 
   type Slide =
-    | { kind: "image"; url: string; alt: string }
+    | { kind: "image"; url: string; alt: string; preview?: string }
     | { kind: "video"; videoId: string; thumb: string; alt: string };
 
   const slides: Slide[] = [
-    ...baseList.map<Slide>((img) => ({ kind: "image", url: img.url, alt: img.alt ?? name })),
+    ...baseList.map<Slide>((img) => ({ kind: "image", url: img.url, alt: img.alt ?? name, preview: img.preview })),
     ...(videoId
       ? [
           {
@@ -56,14 +56,18 @@ export function ProductGallery({
             }`}
             aria-label={s.kind === "video" ? "Video" : `${{es:'Imagen',fr:'Image',it:'Immagine',pt:'Imagem'}[locale]} ${i + 1}`}
           >
-            <Image
-              {...(s.kind === "image"
-                ? productImageProps(s.url, "thumbnail", i === 0)
-                : { src: s.thumb, unoptimized: true })}
-              alt={s.alt}
-              fill
-              className="object-cover"
-            />
+            {s.kind === "image" && s.preview ? (
+              <img {...galleryPreviewProps(s.url, s.alt, s.preview)} className="object-cover" />
+            ) : (
+              <Image
+                {...(s.kind === "image"
+                  ? productImageProps(s.url, "thumbnail", i === 0)
+                  : { src: s.thumb, unoptimized: true })}
+                alt={s.alt}
+                fill
+                className="object-cover"
+              />
+            )}
             {s.kind === "video" && (
               <span className="absolute inset-0 flex items-center justify-center bg-black/40">
                 <Play className="w-5 h-5 text-white fill-white" />

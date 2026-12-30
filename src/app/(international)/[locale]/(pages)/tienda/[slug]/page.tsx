@@ -14,6 +14,7 @@ import {
 } from "@/lib/storefront";
 import { DB_TO_PUBLIC_SLUG } from "@/lib/slug-aliases";
 import { ProductGallery } from "@/components/shop/ProductGallery";
+import { galleryImages } from "@/lib/gallery-previews";
 import { Purchase } from "@/components/storefront/Purchase";
 import { money } from "@/components/storefront/Catalog";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -89,7 +90,7 @@ export default async function Page({ params }: Props) {
         )}
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-10 min-w-0">
           <ProductGallery
-            images={p.images.map((i) => ({ url: i.url, alt: t.name }))}
+            images={galleryImages(p.images, t.name)}
             name={t.name}
             youtubeUrl={p.youtubeUrl}
             locale={locale}

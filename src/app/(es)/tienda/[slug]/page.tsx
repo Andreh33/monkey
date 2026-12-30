@@ -1,5 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { ProductGallery } from "@/components/shop/ProductGallery";
+import { galleryImages } from "@/lib/gallery-previews";
 import { ProductActions } from "@/components/shop/ProductActions";
 import { ProductDescription } from "@/components/shop/ProductDescription";
 import { ReviewCta } from "@/components/shop/ReviewCta";
@@ -117,7 +118,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
           />
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-10 lg:gap-14">
-          <ProductGallery images={product.images} name={product.name} youtubeUrl={product.youtubeUrl} />
+          <ProductGallery images={galleryImages(product.images)} name={product.name} youtubeUrl={product.youtubeUrl} />
 
           <div className="lg:sticky lg:top-24 self-start space-y-6">
             {product.brand && (
