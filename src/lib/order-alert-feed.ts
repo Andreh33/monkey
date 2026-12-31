@@ -29,6 +29,8 @@ export type OrderAlertFeed = {
   hasMore: boolean;
   /** Seed the client's seen IDs without ringing for existing payments. */
   baseline: boolean;
+  /** Only a complete, empty read can stand in for another tab's idle check. */
+  emptyWindow?: { from: number; through: number };
 };
 export class OrderAlertCursorError extends Error {
   constructor() { super("Cursor de pedidos no válido."); }
@@ -90,5 +92,8 @@ export async function readOrderAlertFeed(
   const cursor = hasMore && last
     ? encode({ v: 1, since, until, after: { paidAt: last.paidAt, id: last.id }, baseline })
     : encode({ v: 1, since: new Date(Math.max(Date.parse(since), Date.parse(until) - OVERLAP_MS)).toISOString() });
-  return { orders, cursor, hasMore, baseline };
+  const emptyWindow = !orders.length && !previous?.after
+    ? { from: Date.parse(since), through: Date.parse(until) }
+    : undefined;
+  return { orders, cursor, hasMore, baseline, emptyWindow };
 }

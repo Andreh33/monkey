@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import Image from "next/image";
+import { productImageProps } from "@/lib/product-image";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X, Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { useCart, useCartHydration } from "@/lib/cart-store";
@@ -25,7 +26,7 @@ export function CartDrawer({ locale = "es" }: { locale?: Locale }) {
           {!hydrated ? <p role="status">{d.loading}</p> : items.length === 0 ? <div className="h-full flex flex-col items-center justify-center text-center">
             <ShoppingBag className="w-14 h-14 text-text-muted mb-4" /><p className="text-text-secondary mb-6">{d.empty}</p><Link href={localePath(locale, "/tienda")} onClick={() => setOpen(false)} className="btn-primary">{d.shop}</Link>
           </div> : <ul className="space-y-4">{items.map(item => <li key={item.id} className="flex gap-3 p-3 rounded-lg bg-bg-secondary border border-border">
-            <div className="relative w-16 h-20 rounded-md overflow-hidden bg-white shrink-0">{item.image && <Image src={item.image} alt={item.name} fill className="object-contain" sizes="64px" />}</div>
+            <div className="relative w-16 h-20 rounded-md overflow-hidden bg-white shrink-0">{item.image && <Image {...productImageProps(item.image, "drawer")} alt={item.name} fill className="object-contain" />}</div>
             <div className="flex-1 min-w-0">
               <Link href={localePath(locale, `/tienda/${item.slug}`)} onClick={() => setOpen(false)} className="text-sm font-semibold leading-tight line-clamp-2 hover:text-accent-orange">{item.name}</Link>
               <p className="font-mono text-sm mt-2">{checkoutMoney(Math.round(item.price * 100) * item.quantity, locale)}</p>

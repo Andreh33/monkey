@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createHmac } from "node:crypto";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -14,7 +15,14 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Acceso no permitido." }, { status: 403, headers });
   }
   try {
-    return NextResponse.json(await readOrderAlertFeed(prisma, new URL(req.url).searchParams), { headers });
+    const feed = await readOrderAlertFeed(prisma, new URL(req.url).searchParams);
+    const response = NextResponse.json(feed, { headers });
+    // Opaque, admin-specific channel name. It never authenticates a request.
+    const id = (session.user as { id?: string }).id;
+    const secret = process.env.NEXTAUTH_SECRET;
+    if (id && secret) response.headers.set("X-Alert-Group",
+      createHmac("sha256", secret).update("order-alert-tabs-v1:" + id).digest("base64url"));
+    return response;
   } catch (error) {
     if (error instanceof OrderAlertCursorError) {
       return NextResponse.json({ error: "Consulta de pedidos no válida." }, { status: 400, headers });

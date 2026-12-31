@@ -37,6 +37,17 @@ test("the first thumbnail reuses the gallery preload for all sources", () => {
   assert.deepEqual(productImageProps(src, "thumbnail", true), productImageProps(src, "gallery"));
 });
 
+test("small search and cart fallbacks keep the existing responsive choices", () => {
+  for (const [slot, sizes, width] of [["search", "44px", 96], ["drawer", "64px", 128], ["cart", "112px", 256]] as const) {
+    for (const src of ["/imagenes/local-01.jpeg", "/productos/portada.webp"]) {
+      const before = getImageProps({ src, alt: "", fill: true, sizes }).props;
+      const after = getImageProps({ ...productImageProps(src, slot), alt: "", fill: true }).props;
+      assert.equal(new URL(after.src, "https://shop.test").searchParams.get("w"), String(width));
+      assert.deepEqual({ ...after, src: before.src }, before);
+    }
+  }
+});
+
 test("only verified local previews enter the secondary image srcset", () => {
   const dir = "public/miniaturas/96-v1";
   assert.deepEqual(readdirSync(dir).sort(), hashes.map(hash => hash + ".webp"));

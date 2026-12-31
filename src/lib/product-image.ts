@@ -9,11 +9,14 @@ const imageSlots = {
   // On tablets and desktops the thumbnail rail takes 96px of the gallery.
   gallery: { sizes: "(min-width: 1440px) 665px, (min-width: 1024px) 47vw, (min-width: 768px) calc(100vw - 160px), calc(100vw - 48px)", width: 600 },
   thumbnail: { sizes: "(min-width: 768px) 80px, 64px", width: 80 },
+  search: { sizes: "44px", width: 44 },
+  drawer: { sizes: "64px", width: 64 },
+  cart: { sizes: "112px", width: 112 },
 };
 
 export function productImageProps(src: string, slot: keyof typeof imageSlots, isCover = false) {
   // The first thumbnail can reuse the preload. Keep other thumbnails small.
-  if ((slot !== "thumbnail" || isCover) && catalogWebP.test(src)) {
+  if ((slot === "card" || slot === "gallery" || (slot === "thumbnail" && isCover)) && catalogWebP.test(src)) {
     return { src, unoptimized: true };
   }
   // The cover has already been preloaded at gallery resolution. Point its

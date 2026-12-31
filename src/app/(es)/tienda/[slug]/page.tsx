@@ -70,6 +70,10 @@ export default async function ProductPage({ params }: { params: { slug: string }
 
   // Recomendaciones: primero de la misma categoría/marca, completando con otros si faltan.
   const related = await relatedProductCards(product.id, product.category);
+  // Keep the full description and gallery out of the cart's client props.
+  const { id, slug, name, brand, price, active, stock, motorPower } = product;
+  const purchase = { id, slug, name, brand, price, active, stock, motorPower,
+    images: product.images.slice(0, 1).map(({ url }) => ({ url })) };
 
   // Las guías del blog son de patinetes: solo se enlazan cuando encajan con el producto.
   const esPatinete = /patinete/i.test(product.category) || /patinete/i.test(product.name);
@@ -169,7 +173,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
             </div>}
 
             <div id="comprar" className="scroll-mt-28">
-              <ProductActions product={product} />
+              <ProductActions product={purchase} />
             </div>
 
             <div className="grid grid-cols-3 gap-3 pt-4 border-t border-border">

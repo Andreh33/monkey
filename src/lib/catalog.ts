@@ -31,12 +31,20 @@ export const cardSelect = {
   maxSpeed: true,
   range: true,
   motorPower: true,
-  featured: true,
   images: {
-    select: { url: true, alt: true },
+    select: { url: true },
     orderBy: { order: "asc" as const },
-    take: 2,
+    take: 1,
   },
+} satisfies Prisma.ProductSelect;
+
+// Only the related cards swap photos on hover. The catalog tiles use
+// the product name for alt text and display just the first photo.
+const relatedCardSelect = {
+  ...cardSelect,
+  category: true,
+  featured: true,
+  images: { ...cardSelect.images, select: { url: true, alt: true }, take: 2 },
 } satisfies Prisma.ProductSelect;
 
 // Cache only data, leaving redirects and validation outside the cache callback.
@@ -60,7 +68,7 @@ const readCatalogPage = unstable_cache(async (where: Prisma.ProductWhereInput, o
     prisma.product.count({ where }),
   ]);
   return { products, total };
-}, ["public-catalog-page-v12"], catalogCacheOptions);
+}, ["public-catalog-page-v13"], catalogCacheOptions);
 
 const readBrands = unstable_cache(() => prisma.product.groupBy({
   by: ["brand"], where: { active: true, brand: { not: null } }, orderBy: { brand: "asc" },
@@ -130,7 +138,7 @@ export function loadCatalog(input: QueryInput, locale: Locale = "es") {
   return load(JSON.stringify({ input, locale }));
 }
 const readPublicProduct = unstable_cache(async (slug: string) => {
-  const include = { images: { orderBy: { order: "asc" as const } } };
+  const include = { images: { orderBy: { order: "asc" as const }, select: { url: true, alt: true } } };
   const direct = await prisma.product.findUnique({ where: { slug }, include });
   const product =
     direct ??
@@ -141,7 +149,7 @@ const readPublicProduct = unstable_cache(async (slug: string) => {
         })
       : null);
   return product?.active ? product : null;
-}, ["public-product-v5"], catalogCacheOptions);
+}, ["public-product-v6"], catalogCacheOptions);
 
 export const findPublicProduct = cache(async (slug: string) => {
   const product = await readPublicProduct(slug);
@@ -153,11 +161,11 @@ export const findPublicProduct = cache(async (slug: string) => {
 // lets us exclude the current item before applying the display order.
 const readRelatedCandidates = unstable_cache(async (category: string) => {
   const related = await prisma.product.findMany({
-    where: { active: true, category }, select: { ...cardSelect, category: true },
+    where: { active: true, category }, select: relatedCardSelect,
     orderBy: [{ featured: "desc" }, { createdAt: "desc" }], take: 4,
   });
   if (related.length < 4) related.push(...await prisma.product.findMany({
-    where: { active: true, id: { notIn: related.map(p => p.id) } }, select: { ...cardSelect, category: true },
+    where: { active: true, id: { notIn: related.map(p => p.id) } }, select: relatedCardSelect,
     orderBy: [{ featured: "desc" }, { createdAt: "desc" }], take: 4 - related.length,
   }));
   return related;

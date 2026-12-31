@@ -6,10 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import { BellRing, Volume2, VolumeX } from "lucide-react";
 import { createOrderAlarm } from "@/lib/order-alarm-audio";
 import { collectNewOrderAlerts, type OrderAlert } from "@/lib/order-alert-state";
+import { createOrderAlertTabs } from "@/lib/order-alert-tabs";
+import type { OrderAlertFeed } from "@/lib/order-alert-feed";
 import { formatOrderMoney, orderReference } from "@/lib/order-display";
 
 const preferenceKey = "monkey-admin-order-sound";
-type Feed = { orders: OrderAlert[]; cursor: string; hasMore: boolean; baseline: boolean };
 
 export function OrderAlerts() {
   const router = useRouter();
@@ -48,8 +49,14 @@ export function OrderAlerts() {
     let timer: ReturnType<typeof setTimeout>;
     let controller: AbortController | null = null;
     const seen = new Set<string>();
+    const tabs = createOrderAlertTabs(delay => {
+      if (disposed || controller) return;
+      clearTimeout(timer);
+      timer = setTimeout(poll, delay);
+    });
     async function poll() {
       if (disposed || controller) return;
+      tabs.begin();
       controller = new AbortController();
       const timeout = setTimeout(() => controller?.abort(), 12000);
       let delay = 10000;
@@ -58,11 +65,12 @@ export function OrderAlerts() {
           cache: "no-store", credentials: "same-origin", signal: controller.signal,
         });
         if (!response.ok) throw new Error("Notification feed unavailable");
-        const feed: Feed = await response.json();
+        const feed: OrderAlertFeed = await response.json();
         if (disposed) return;
         const fresh = collectNewOrderAlerts(seen, feed.orders, feed.baseline);
         cursor = feed.cursor;
         setConnection("online");
+        tabs.checked(response.headers.get("X-Alert-Group"), feed);
         if (fresh.length) {
           setPending(current => [...current, ...fresh]);
           // Refresh order lists, without disturbing an unrelated product edit form.
@@ -70,6 +78,7 @@ export function OrderAlerts() {
         }
         if (feed.hasMore) delay = 100;
       } catch {
+        tabs.close();
         if (!disposed) setConnection("offline");
       } finally {
         clearTimeout(timeout);
@@ -78,16 +87,20 @@ export function OrderAlerts() {
       }
     }
     const wake = () => {
+      if (document.visibilityState !== "visible") tabs.release();
       if (document.visibilityState === "visible" && !controller) { clearTimeout(timer); void poll(); }
     };
     void poll();
     document.addEventListener("visibilitychange", wake);
+    window.addEventListener("pagehide", tabs.release);
     window.addEventListener("online", wake);
     return () => {
       disposed = true;
+      tabs.close();
       clearTimeout(timer);
       controller?.abort();
       document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("pagehide", tabs.release);
       window.removeEventListener("online", wake);
     };
   }, [router]);

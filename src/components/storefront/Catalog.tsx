@@ -80,7 +80,7 @@ type TileData = {
   maxSpeed: number | null;
   range: number | null;
   motorPower: number | null;
-  images: { url: string; alt: string | null }[];
+  images: { url: string }[];
   translated?: boolean;
 };
 export function ProductTile({

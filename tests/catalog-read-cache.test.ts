@@ -63,7 +63,10 @@ test('public reads reuse Next data cache; admin edits invalidate prices and chec
   }
   try {
     const original = { id: 'p1', slug: 'pieza', name: 'Pieza', shortDesc: 'Resumen', description: 'Descripción', price: 20, stock: 5, category: 'recambio', brand: 'Marca', stripeLink: '', shippingCost: 5, shippingCountries: '["ES","FR","IT","PT"]', active: true, featured: false };
-    await db.product.create({ data: { ...original, images: { create: { url: '/pieza.jpg' } } } });
+    await db.product.create({ data: { ...original, images: { create: [
+      { url: '/pieza.jpg', alt: 'Una pieza', order: 0 },
+      { url: '/detalle.jpg', order: 1 },
+    ] } } });
     await db.category.create({ data: { name: 'Recambios', slug: 'recambio' } });
     const catalog = load('src/lib/catalog.ts');
     const categories = load('src/lib/categories.ts');
@@ -72,10 +75,14 @@ test('public reads reuse Next data cache; admin edits invalidate prices and chec
     const second: any = await request(() => catalog.findPublicProduct('pieza'));
     assert.equal(queries, afterFirst, 'a second request for the product must not hit SQL');
     assert.equal(second.updatedAt instanceof Date, true, 'cached dates preserve the product contract');
-    await request(() => catalog.loadCatalog({}, 'es'));
+    assert.deepEqual(second.images, [{ url: '/pieza.jpg', alt: 'Una pieza' }, { url: '/detalle.jpg', alt: null }]);
+    const listing: any = await request(() => catalog.loadCatalog({}, 'es'));
+    assert.deepEqual(listing.products[0].images, [{ url: '/pieza.jpg' }]);
     const afterCatalog = queries;
     await request(() => catalog.loadCatalog({ utm_source: 'different-visitor' }, 'es'));
     assert.equal(queries, afterCatalog, 'tracking parameters must reuse the same catalog entries');
+    const related: any = await request(() => catalog.relatedProductCards('other', 'recambio'));
+    assert.deepEqual(related[0].images, second.images, 'hover and alt text are retained on related cards');
     await request(() => categories.getCategoryTree({ onlyWithActiveProducts: true }));
     const beforeAdmin = queries;
     await categories.getCategoryTree();

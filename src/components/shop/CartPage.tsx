@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { productImageProps } from "@/lib/product-image";
 import { Minus, Plus, Trash2, ArrowRight, ShoppingBag } from "lucide-react";
 import { useCart } from "@/lib/cart-store";
 import { checkoutCopy, checkoutMoney } from "@/lib/checkout-copy";
@@ -30,7 +31,7 @@ export function CartPage({ locale = "es" }: { locale?: Locale }) {
       <div className="min-w-0 space-y-6"><ul className="space-y-4">{items.map(item => {
         const line = quote?.items.find(i => i.productId === item.id);
         return <li key={item.id} className="card-base p-4 sm:p-6 flex gap-4 sm:gap-6">
-          <div className="relative bg-white w-20 h-24 sm:w-28 sm:h-32 rounded-lg overflow-hidden shrink-0">{item.image && <Image src={item.image} alt={item.name} fill sizes="112px" className="object-contain" />}</div>
+          <div className="relative bg-white w-20 h-24 sm:w-28 sm:h-32 rounded-lg overflow-hidden shrink-0">{item.image && <Image {...productImageProps(item.image, "cart")} alt={item.name} fill className="object-contain" />}</div>
           <div className="min-w-0 flex-1"><Link className="font-semibold hover:text-accent-orange break-words" href={localePath(locale, `/tienda/${item.slug}`)}>{item.name}</Link><p className="text-sm font-mono mt-2">{checkoutMoney(line?.unitPriceCents ?? Math.round(item.price * 100), locale)} <span className="text-text-muted">/ {d.perUnit}</span></p>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center border border-border rounded-md"><button type="button" disabled={item.quantity <= 1} onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label={`− ${d.quantity}: ${item.name}`} className="p-3 disabled:opacity-30"><Minus size={16} /></button><input aria-label={`${d.quantity}: ${item.name}`} type="number" min={1} max={Math.min(item.stock, 99)} value={item.quantity} onChange={e => { const quantity = Number(e.target.value); if (quantity >= 1) updateQuantity(item.id, quantity); }} className="w-12 bg-transparent text-center font-mono [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" /><button type="button" disabled={item.quantity >= Math.min(item.stock, 99)} onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label={`+ ${d.quantity}: ${item.name}`} className="p-3 disabled:opacity-30"><Plus size={16} /></button></div><button type="button" onClick={() => removeItem(item.id)} className="inline-flex items-center gap-2 p-2 text-sm text-text-muted hover:text-accent-red"><Trash2 size={16} />{d.remove}</button></div>
           </div>

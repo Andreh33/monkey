@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { productImageProps } from "@/lib/product-image";
 import { useRouter } from "next/navigation";
 import { Search, Loader2 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
@@ -143,7 +144,7 @@ export function SearchBox({
                       }`}
                     >
                       <span className="relative w-11 h-11 shrink-0 rounded-md overflow-hidden bg-bg-tertiary">
-                        <Image src={img} alt={p.images[0]?.alt ?? p.name} fill sizes="44px" className="object-cover" />
+                        <Image {...productImageProps(img, "search")} alt={p.images[0]?.alt ?? p.name} fill className="object-cover" />
                       </span>
                       <span className="min-w-0 flex-1">
                         {p.brand && (

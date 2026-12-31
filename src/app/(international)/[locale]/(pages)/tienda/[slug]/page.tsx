@@ -114,7 +114,7 @@ export default async function Page({ params }: Props) {
             </p>
             <Purchase
               locale={locale}
-              product={{ id: p.id, slug: params.slug, name: t.name, brand: p.brand, price: p.price, active: p.active, stock: p.stock, images: p.images }}
+              product={{ id: p.id, slug: params.slug, name: t.name, brand: p.brand, price: p.price, active: p.active, stock: p.stock, images: p.images.slice(0, 1).map(({ url }) => ({ url })) }}
               labels={{ delivery: d.delivery }}
             />
           </div>
