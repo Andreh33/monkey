@@ -1,3 +1,4 @@
+import FooterYear from "@/components/FooterYear";
 import Link from "next/link";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import { EMPRESA } from "@/config/empresa";
@@ -108,7 +109,7 @@ export function Footer() {
 
         <div className="mt-12 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-text-muted font-mono">
-            © 2026 {EMPRESA.razonSocial} · CIF {EMPRESA.cif} · Todos los derechos reservados · Diseño web por{" "}
+            © <FooterYear initial={new Date().toLocaleDateString("es-ES", { year: "numeric", timeZone: "Europe/Madrid" })} /> {EMPRESA.razonSocial} · CIF {EMPRESA.cif} · Todos los derechos reservados · Diseño web por{" "}
             <a
               href="https://serviciosonlineweb.com"
               target="_blank"

@@ -1,3 +1,4 @@
+import FooterYear from "@/components/FooterYear";
 import Link from "next/link";
 import { Suspense } from "react";
 import { copy, countryName } from "@/lib/storefront-copy";
@@ -80,7 +81,7 @@ export function StoreFooter({ locale }: { locale: Locale }) {
           ))}
         </nav>
         <p className="text-sm text-text-muted">
-          C/ Jaume I, 5 · 43005 Tarragona · {countryName(locale)}
+          © <FooterYear initial={new Date().toLocaleDateString("es-ES", { year: "numeric", timeZone: "Europe/Madrid" })} /> Monopatín Monkey · C/ Jaume I, 5 · 43005 Tarragona · {countryName(locale)}
         </p>
       </div>
     </footer>
